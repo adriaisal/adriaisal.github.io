@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IA vs entrenador humà</title>
+<meta name="description" content="Pot la intel·ligència artificial substituir un entrenador humà? Recerca d’Adrià Isal amb un corredor, dos plans de 5 km, 30 atletes i 14 entrenadors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic research presented with an athletic pulse: calm journal text, sporty display
+   IDEA a 5 km track result board crossed with a scientific paper
+   PICTURE tartan-red track lanes where each 5 km test is a runner placed on a shared time axis
+   COLOUR white / deep ink; tartan red = human coach, cobalt = AI; night version on deep graphite
+   TYPE Barlow Condensed for titles and figures + Source Serif 4 for reading + Barlow for labels
+   LAYOUT laptop: title band, track picture full width, figures row; phone: stacked, track keeps lanes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#555c66,#a7aeb8);--line:light-dark(#e3e5e8,#2a2f37);--soft:light-dark(#f4f5f7,#171b21);--red:light-dark(#d23f27,#ef5a40);--track:#c9432c;--trackd:#a8341f;--blue:light-dark(#2347d6,#6f8cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3,.num,.lbl,nav,.btn{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+h1{font-size:clamp(36px,5.4vw,58px);line-height:1.02;letter-spacing:-.01em;font-weight:700;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;font-weight:700;margin:0 0 14px;text-wrap:balance}
+h3{font-size:24px;line-height:1.1;font-weight:600;margin:0 0 8px}
+p{margin:0 0 14px}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--soft)}
+.meta,.lbl,.small{font-family:Barlow,Arial,sans-serif;font-size:14px;color:var(--mute)}
+.lead{font-size:clamp(18px,1.8vw,21px);max-width:62ch}
+.text{max-width:70ch}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 22px;align-items:center;overflow-x:auto;padding:10px max(5vw,16px);font-size:18px;font-weight:600;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;padding:8px 0;flex:none}
+nav a:hover,nav a:focus-visible{color:var(--red)}
+nav b{color:var(--red);margin-right:10px;flex:none}
+.hero{padding-bottom:0}
+.track{position:relative;background:var(--track);border-radius:10px;padding:18px 0 34px;margin-top:26px;color:#fff;overflow:hidden}
+.track::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.05) 3px 6px);pointer-events:none}
+.lane{position:relative;height:72px;border-bottom:2px solid rgba(255,255,255,.85);margin:0 16px}
+.lane:first-of-type{border-top:2px solid rgba(255,255,255,.85)}
+.lane .no{position:absolute;left:6px;top:50%;transform:translateY(-50%);font:700 30px "Barlow Condensed",sans-serif;opacity:.35}
+.run{position:absolute;top:50%;transform:translate(-13px,-50%);display:flex;align-items:center;gap:10px}
+.dot{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25);flex:none}
+.dot.ai{background:#2347d6;box-shadow:0 0 0 4px #fff}
+.dot.hu{background:#14171c;box-shadow:0 0 0 4px #fff}
+.tag{background:rgba(0,0,0,.28);border-radius:6px;padding:4px 10px;font:600 16px/1.15 Barlow,sans-serif;white-space:nowrap}
+.tag b{font:700 24px "Barlow Condensed",sans-serif;display:block}
+.run.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 13px),-50%)}
+.axis{position:relative;height:20px;margin:8px 16px 0;font:500 14px Barlow,sans-serif}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap;opacity:.9}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.finish{position:absolute;top:18px;bottom:34px;width:0;border-left:3px dashed rgba(255,255,255,.6)}
+@media(prefers-reduced-motion:no-preference){.run{animation:go 1.4s cubic-bezier(.2,.7,.2,1) both}@keyframes go{from{left:0!important;opacity:0}}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
+.fig1{background:var(--bg);padding:18px 18px 16px}
+.num{font-size:clamp(38px,4.2vw,52px);font-weight:700;line-height:1;white-space:nowrap}
+.num small{font-size:.5em;color:var(--mute);font-weight:600}
+.red{color:var(--red)}.blue{color:var(--blue)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px}
+.alt .card{background:var(--bg)}
+.q{border-left:4px solid var(--red);padding:6px 0 6px 18px;margin:0 0 18px;font-size:clamp(20px,2vw,24px);line-height:1.4}
+.q.h{border-color:var(--blue)}
+.q .lbl{display:block;margin-bottom:4px}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:0}
+ol.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+ol.steps .n{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.route{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0 6px}
+.stop{flex:1 1 150px;border-radius:10px;padding:14px;border:1px solid var(--line);background:var(--bg)}
+.stop .t{font:700 30px/1 "Barlow Condensed",sans-serif}
+.stop.ai{border-top:5px solid var(--blue)}.stop.hu{border-top:5px solid var(--red)}.stop.n0{border-top:5px solid var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font:600 15px Barlow,sans-serif;margin:0 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.db{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 5.4em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-family:Barlow,sans-serif;font-size:15px}
+.db .bar{position:relative;height:22px}
+.db .bar::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.db .seg{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--mute);opacity:.45}
+.db .p{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.db .p.a{background:var(--blue)}.db .p.b{background:var(--red)}
+.db .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scale{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 5.4em;gap:10px;font:500 13px Barlow,sans-serif;color:var(--mute)}
+.scale div{position:relative;height:18px}
+.scale span{position:absolute;transform:translateX(-50%)}
+@media(max-width:600px){.db,.scale{grid-template-columns:7.5em minmax(0,1fr) 4.6em;font-size:14px}}
+.hb{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:7px 0;font:500 15px Barlow,sans-serif}
+.hb .tr{height:16px;background:var(--soft);border-radius:3px;overflow:hidden}
+.alt .hb .tr{background:var(--bg)}
+.hb .f{height:100%;border-radius:3px}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.hb{grid-template-columns:minmax(0,1fr) 3em}.hb .tr{grid-column:1/-1;grid-row:2}}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.units i{width:20px;height:20px;border-radius:50%;display:block}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs ul{margin:0;padding-left:20px}
+blockquote{margin:0 0 14px;font-size:20px;line-height:1.45}
+blockquote::before{content:"«";color:var(--red);font:700 40px/0 "Barlow Condensed",sans-serif;vertical-align:-12px;margin-right:4px}
+blockquote::after{content:"»";color:var(--red)}
+.who{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 22px "Barlow Condensed",sans-serif;color:#fff;flex:none}
+details{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:0 0 10px}
+summary{cursor:pointer;padding:14px 18px;font:600 20px "Barlow Condensed",sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--red);flex:none}
+details[open] summary::after{content:"–"}
+summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.dbody{padding:0 18px 18px;max-width:78ch}
+.dbody h4{font:600 18px Barlow,sans-serif;margin:18px 0 6px}
+.dbody .qq{font-family:Barlow,sans-serif;font-weight:600;margin:16px 0 4px}
+pre{overflow-x:auto;white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:8px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:15px/1.4 Barlow,sans-serif}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600}
+.verdict{background:var(--ink);color:var(--bg)}
+.verdict .lbl{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.verdict h2{font-size:clamp(32px,4.4vw,52px)}
+footer{border-top:1px solid var(--line)}
+.cyc{display:grid;gap:8px;margin-top:20px}
+.cy{border-radius:10px;padding:14px 16px;font-family:Barlow,sans-serif}
+.cy .lbl{font-weight:600;font-size:15px}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.ph span{background:rgba(0,0,0,.2);border-radius:6px;padding:8px;font:600 15px/1.2 Barlow,sans-serif}
+@media(max-width:600px){.ph{grid-template-columns:repeat(2,minmax(0,1fr))}.cy[style*="width"]{width:100%!important}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:500 14px Barlow,sans-serif;background:var(--bg)}
+caption{caption-side:top}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-size:19px;font-weight:600}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.lane{height:64px}.lane .no{display:none}.tag{font-size:14px}.tag b{font-size:20px}.axis span:nth-child(even){display:none}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px "Barlow Condensed",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.gal button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.calw{margin-top:10px}
+.calw h3{margin:18px 0 8px}
+.cal{display:grid;grid-template-columns:5.5em repeat(7,minmax(0,1fr));gap:6px;font-family:Barlow,sans-serif}
+.cal .dh{font:600 15px "Barlow Condensed",sans-serif;text-align:center;background:var(--ink);color:var(--bg);border-radius:6px;padding:4px 0}
+.cal .wk{font:700 16px "Barlow Condensed",sans-serif;align-self:center;color:var(--mute)}
+.cell{border-radius:8px;padding:8px;min-height:96px;font-size:13px;line-height:1.3;color:#1c1f24;border:1px solid rgba(0,0,0,.12)}
+.cell b{display:block;font-size:14px;margin-bottom:4px}
+.c-q{background:#fbe1d6}.c-r{background:#eceded}.c-s{background:#e2efdb}.c-c{background:#dfe9f7}.c-t{background:#fdefc3}.c-x{background:transparent;border:0}
+@media(max-width:820px){.cal{grid-template-columns:minmax(0,1fr)}.cal .dh,.cal .c-x{display:none}.cal .wk{margin-top:8px}.cell{min-height:0}.cell::before{content:attr(data-d);font:600 12px Barlow,sans-serif;color:#555;display:block}}
+.tally{display:flex;flex-wrap:wrap;gap:10px 28px;margin:16px 0 6px;font:500 15px Barlow,sans-serif}
+.tally b{font:700 28px "Barlow Condensed",sans-serif;margin-right:4px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.gal figure{margin:0}
+.gal button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in;aspect-ratio:16/10}
+.gal img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.gal figcaption{font:500 14px Barlow,sans-serif;color:var(--mute);margin-top:6px}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:6px;background:#fff}
+.lb p{color:#fff;font:500 15px Barlow,sans-serif;margin:10px 0 0}
+.lb .x{position:absolute;top:10px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font-size:28px;cursor:pointer}
+.stk{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;font:500 14px Barlow,sans-serif;border-bottom:1px solid var(--line)}
+.stk .bars{display:flex;height:20px;border-radius:4px;overflow:hidden}
+.stk .bars span{display:flex;align-items:center;justify-content:center;color:#fff;font:600 12px Barlow,sans-serif;min-width:0}
+@media(max-width:600px){.stk{grid-template-columns:minmax(0,1fr)}}
+.svsec{margin-top:30px}
+.svsec h3{border-bottom:2px solid var(--ink);padding-bottom:6px}
+.svg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.svq{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.svq h4{font:600 15px/1.3 Barlow,sans-serif;margin:0 0 4px}
+.svq .meta{font-size:13px;margin-bottom:8px}
+.svq .hb{grid-template-columns:minmax(0,1fr) 3.6em;padding:4px 0;font-size:14px}
+.svq .hb .tr{grid-column:1/-1;grid-row:2;height:10px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Seccions"><div class="wrap"><b>IA vs entrenador</b><a href="#pregunta">Pregunta</a><a href="#marc">Marc teòric</a><a href="#metode">Metodologia</a><a href="#camp">Treball de camp</a><a href="#plans">Els plans</a><a href="#resultats">Resultats</a><a href="#enquestes">Enquestes</a><a href="#veus">Veus</a><a href="#conclusions">Conclusions</a><a href="#annexos">Arxiu</a></div></nav>
+
+<header class="band hero" id="resum">
+ <div class="wrap">
+  <p class="meta">Una recerca d’Adrià Isal · Andorra i Barcelona · Novembre 2026</p>
+  <h1>Tecnologia vs. realitat: pot la intel·ligència artificial substituir un entrenador humà?</h1>
+  <p class="lead">Un corredor, dos plans de 14 dies per millorar el 5 km: un fet per ChatGPT i un altre per un entrenador amb experiència. L’atleta va millorar amb tots dos, però els experts valoren millor el pla humà, i atletes i entrenadors coincideixen que la IA ajuda però no substitueix.</p>
+
+  <div class="track" role="img" aria-label="Temps en 5 km: test inicial 20:39, després del pla de la IA 19:30, després del pla de l’entrenador 19:19">
+   <div class="lane"><span class="no">1</span><div class="run" style="left:17.5%"><span class="dot"></span><span class="tag"><b>20:39</b>Test inicial</span></div></div>
+   <div class="lane"><span class="no">2</span><div class="run flip" style="left:75%"><span class="dot ai"></span><span class="tag"><b>19:30</b>Després del pla A · IA</span></div></div>
+   <div class="lane"><span class="no">3</span><div class="run flip" style="left:84%"><span class="dot hu"></span><span class="tag"><b>19:19</b>Després del pla B · entrenador</span></div></div>
+   <div class="axis"><span style="left:0%">21:00</span><span style="left:25%">20:30</span><span style="left:50%">20:00</span><span style="left:75%">19:30</span><span style="left:100%">19:00</span></div>
+  </div>
+  <p class="small" style="margin-top:8px">Temps del corredor del cas d’estudi en els tres tests de 5 km. Més a la dreta, més ràpid.</p>
+
+  <div class="figs">
+   <div class="fig1"><div class="num"><span class="blue">21</span> <small>vs</small> <span class="red">26</span><small>/35</small></div><div class="lbl">Valoració a cegues de l’expert: pla IA vs pla entrenador</div></div>
+   <div class="fig1"><div class="num">−1:20</div><div class="lbl">Millora total en 5 km (de 20:39 a 19:19)</div></div>
+   <div class="fig1"><div class="num">6 <small>de 14</small></div><div class="lbl">Entrenadors que van endevinar quin pla era de la IA</div></div>
+   <div class="fig1"><div class="num">25 <small>de 30</small></div><div class="lbl">Atletes que triarien un entrenador humà; cap triaria una IA sola</div></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="pregunta">
+ <div class="wrap grid2">
+  <div>
+   <h2>La pregunta i la hipòtesi</h2>
+   <div class="q"><span class="lbl">Pregunta de recerca</span>Fins a quin punt la intel·ligència artificial pot assumir les funcions d’un entrenador en la planificació i adaptació de l’entrenament d’esports de resistència?</div>
+   <div class="q h"><span class="lbl">Hipòtesi</span>La IA pot assumir una part de la planificació i l’anàlisi de l’entrenament, però presenta més limitacions en l’adaptació contextual i en la interacció amb l’esportista.</div>
+  </div>
+  <div>
+   <h3>Per què aquest tema</h3>
+   <p>L’esport de resistència necessita una planificació estructurada que controli la càrrega, distribueixi les sessions i s’adapti a l’evolució de cada atleta. Hi intervenen el nivell, les capacitats fisiològiques, la recuperació, la disponibilitat i el rendiment, i per això la figura de l’entrenador ha estat imprescindible. En disciplines combinades com el triatló, la complexitat és encara més gran.</p>
+   <p>Alhora, rellotges com Garmin o WHOOP registren gairebé totes les dades que necessita una planificació, i la IA generativa hi té accés immediat. Aquestes eines són cada cop més accessibles i poden intervenir, o interferir, en processos que fins fa poc necessitaven un professional.</p>
+   <p><b>Finalitat:</b> recollir informació, analitzar el nivell de solvència de la IA i valorar fins a quin punt pot substituir les habilitats d’un entrenador humà.</p>
+   <h3>Tres objectius</h3>
+   <ol class="steps">
+    <li><span class="n">1</span><span>Comparar un pla d’entrenament fet per IA amb un d’elaborat per un entrenador humà.</span></li>
+    <li><span class="n">2</span><span>Recollir la valoració de professionals sobre les possibilitats i els límits de la IA.</span></li>
+    <li><span class="n">3</span><span>Identificar quines funcions de l’entrenador pot assumir la IA i quines necessiten una persona.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="marc">
+ <div class="wrap">
+  <h2>Marc teòric: planificar és més que fer un calendari</h2>
+  <p class="text">La planificació de qualsevol esport s’organitza en cicles encaixats l’un dins de l’altre (BKOOL, 2023). Si entenem l’evolució del rendiment com una escala, un macrocicle seria un esglaó sencer.</p>
+  <div class="cyc" aria-label="Macrocicle, mesocicle i microcicle">
+   <div class="cy" style="background:var(--track);color:#fff"><div class="lbl" style="color:#fff">Macrocicle · 6-12 mesos</div><div class="ph"><span>Preparació general</span><span>Preparació específica</span><span>Competició</span><span>Transició</span></div></div>
+   <div class="cy" style="width:62%;background:color-mix(in srgb,var(--track) 55%,var(--bg))"><div class="lbl" style="color:var(--ink)">Mesocicle · 3-6 setmanes, un objectiu concret</div></div>
+   <div class="cy" style="width:30%;background:color-mix(in srgb,var(--track) 22%,var(--bg))"><div class="lbl" style="color:var(--ink)">Microcicle · 1-2 setmanes, dia a dia</div></div>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+   <div class="card"><h3>Les quatre fases</h3><p class="small" style="color:var(--ink)"><b>Preparació general:</b> base aeròbica amb molt volum en zona 2 i gimnàs de repeticions altes. <b>Específica:</b> sèries, menys volum però més impacte, i força explosiva. <b>Competició:</b> mantenir el pic de forma i recuperar entre curses. <b>Transició:</b> descans actiu (nedar, caminar, vacances) per tornar a començar.</p></div>
+   <div class="card"><h3>Sobrecompensació</h3><p class="small" style="color:var(--ink)">El cos rep un estrès amb l’entrenament, l’assimila i es recupera per arribar més fort al següent. Per això cada mesocicle s’ha de treballar per a un objectiu temporal concret, seguint el fil del macrocicle. El microcicle ajusta intensitat, durada, freqüència i recuperació perquè l’atleta assimili la feina.</p></div>
+   <div class="card"><h3>Estudi previ</h3><p class="small" style="color:var(--ink)">Düking et al. (2024) van demanar a ChatGPT (maig de 2023) tres plans de sis setmanes amb cada cop més informació. Deu entrenadors els van puntuar amb 22 criteris: <b>2/5, 3/5 i 4/5</b>. Fins i tot el millor fallava en progressió de la càrrega, individualització, seguiment i recuperació. No es va comparar el rendiment real dels atletes.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:30px">
+   <div>
+    <h3>El valor intangible de l’entrenador</h3>
+    <p>La diferència amb un sistema que genera un pla és la capacitat d’interpretar l’atleta i adaptar-li l’entrenament quan canvien la son, l’estrès, la fatiga, la situació personal o les molèsties. Així el pla deixa de ser estàtic i es converteix en un procés de seguiment (Gabbett et al., 2017; Gül et al., 2026). Una revisió de 52 estudis relaciona la relació entrenador-esportista amb més motivació, satisfacció, benestar i millor gestió de l’estrès (Rato Barrio et al., 2021). L’entrenador també detecta excessos de càrrega i molèsties, sense substituir els metges (Liu et al., 2026). La seva formació combina ciències de l’esport i titulacions federatives (Kennedy et al., 2023).</p>
+    <div class="chips"><span>Relació amb l’esportista</span><span>Context individual</span><span>Adaptació a la resposta real</span><span>Feedback i comunicació</span><span>Suport i motivació</span><span>Decisions davant imprevistos</span><span>Confiança</span></div>
+   </div>
+   <div>
+    <h3>La IA aplicada a l’entrenament</h3>
+    <p>La IA generativa (ChatGPT, Claude, Gemini) s’entrena amb una gran quantitat d’informació d’internet i genera respostes a partir del que li explica l’usuari: el recorregut esportiu, la disponibilitat, el nivell i els objectius. En coneixements teòrics no està gaire per sota d’un entrenador (Düking et al., 2024). Amb rellotges, potenciòmetres, sensors de freqüència cardíaca o tests de lactat, pot conèixer gairebé tot el que necessita una planificació (Rajšp et al., 2025).</p>
+    <p><b>El límit:</b> un model generatiu només valora la informació que rep. Si l’input és incomplet, el pla és poc precís, i la IA no pot interpretar allò que l’esportista no li explica.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="metode">
+ <div class="wrap">
+  <h2>Metodologia: un estudi de cas mixt</h2>
+  <p class="text">El mateix atleta, les mateixes dades d’entrada i el mateix objectiu. La IA i l’entrenador van treballar per separat, sense veure el pla de l’altre, i una setmana de descans entre blocs va servir per restablir la forma.</p>
+  <div class="route" aria-label="Seqüència de l’experiment">
+   <div class="stop n0"><div class="lbl">Punt de partida</div><div class="t">20:39</div><div class="small">Test inicial de 5 km · ~50 km/setmana</div></div>
+   <div class="stop ai"><div class="lbl">Pla A · ChatGPT (GPT-6)</div><div class="t">14 dies</div><div class="small">Generat l’11 d’octubre de 2026 · test el 27 d’octubre</div></div>
+   <div class="stop ai"><div class="lbl">Test 2</div><div class="t">19:30</div><div class="small">−1:09 · un 5,6 % més ràpid</div></div>
+   <div class="stop n0"><div class="lbl">Descans</div><div class="t">7 dies</div><div class="small">Per restablir la forma</div></div>
+   <div class="stop hu"><div class="lbl">Pla B · Arnau Soldevila</div><div class="t">14 dies</div><div class="small">Del 2 al 16 de novembre · mateixes dades i objectiu</div></div>
+   <div class="stop hu"><div class="lbl">Test 3</div><div class="t">19:19</div><div class="small">17 de novembre · −0:11 respecte al test 2</div></div>
+  </div>
+
+  <div class="grid3" style="margin-top:24px">
+   <div class="card"><h3>L’atleta</h3><p class="small" style="color:var(--ink)">Martí Boixareu, 20 anys, 183 cm i 84 kg. Fa 3-4 sessions de cursa, 3 de força i 3 de natació a la setmana. Marques de 20:39 en 5 km i 44:28 en 10 km. Entrena entre Andorra (1.300 m) i Barcelona (50 m) amb Garmin Forerunner 165 i banda de pit.</p></div>
+   <div class="card"><h3>Les enquestes</h3><p class="small" style="color:var(--ink)">Dos Google Forms anònims, amb consentiment informat: <b>30 atletes</b> de resistència (sobretot de triatló i ciclisme) i <b>14 entrenadors</b>. Els entrenadors van puntuar els dos plans a cegues.</p></div>
+   <div class="card"><h3>Les entrevistes</h3><p class="small" style="color:var(--ink)">Jordi Montraveta (entrenador, atleta d’elit i professor universitari), per telèfon el 16 de novembre. Arnau Soldevila (entrenador, STAPS a Font-Romeu), per escrit el 21 de novembre. I l’atleta, el 19 d’octubre.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:34px">
+   <div>
+    <h3>Procediment en set fases</h3>
+    <ol class="steps">
+     <li><span class="n">1</span><span><b>Recollida de dades de l’atleta.</b> Punt de partida, objectiu i disponibilitat. La mateixa base per a la IA i per a l’entrenador, perquè les diferències només depenguin del criteri de cadascú.</span></li>
+     <li><span class="n">2</span><span><b>Pla amb IA.</b> Prompt amb el perfil, l’objectiu i el període. Es conserven les instruccions i el pla sense cap modificació.</span></li>
+     <li><span class="n">3</span><span><b>Pla de l’entrenador.</b> Després de la setmana de descans, sense consultar el pla de la IA per evitar biaixos.</span></li>
+     <li><span class="n">4</span><span><b>Comparació estructurada.</b> Set criteris puntuats de l’1 al 5, cadascun amb una justificació escrita.</span></li>
+     <li><span class="n">5</span><span><b>Enquestes</b> per a entrenadors i per a atletes.</span></li>
+     <li><span class="n">6</span><span><b>Opinió de l’atleta.</b> No valora tècnicament els plans, però explica com els ha viscut dia a dia.</span></li>
+     <li><span class="n">7</span><span><b>Conclusions</b> a partir de gràfics i taules comparatives, de manera neutra.</span></li>
+    </ol>
+   </div>
+   <div>
+    <h3>Instruments</h3>
+    <p>Registre esportiu complet de l’atleta: marca, volum, freqüència, sessions de qualitat, tirada llarga, altres esports, son, molèsties i disponibilitat. El Garmin Forerunner 165 i la banda HRM Dual van registrar la distància, la durada, el ritme i la freqüència cardíaca de cada sessió.</p>
+    <p>Es va triar ChatGPT perquè és una de les IA més utilitzades del món, i així la comparació serveix per a més persones. Vaig escollir personalment l’entrenador perquè tots dos plans tinguessin el màxim nivell possible.</p>
+    <h3 style="margin-top:22px">Ètica i limitacions</h3>
+    <p>Totes les persones participants van donar el consentiment informat. Les dades es van fer servir només amb finalitats de recerca i es va respectar l’anonimat de qui el va demanar. La puntuació global és descriptiva, no una mesura científica validada. Un únic cas en un període breu no permet generalitzar els resultats a altres esportistes o modalitats.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:30px">Set criteris de comparació (escala de l’1 al 5)</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Criteri</th><th>Què s’avalua</th></tr></thead>
+   <tbody>
+    <tr><td>Progressió de la càrrega</td><td>Coherència de l’evolució del volum i de la intensitat</td></tr>
+    <tr><td>Periodització</td><td>Organització de les sessions i fases de preparació, manteniment i reducció de càrrega</td></tr>
+    <tr><td>Recuperació</td><td>Descansos, sessions suaus i control de la fatiga abans de la prova</td></tr>
+    <tr><td>Especificitat</td><td>Adequació a l’objectiu de millorar en 5 km i a la data del test</td></tr>
+    <tr><td>Personalització</td><td>Ús de marques, historial, disponibilitat i característiques de l’atleta</td></tr>
+    <tr><td>Adaptabilitat</td><td>Ajustos previstos per a fatiga, molèsties o imprevistos</td></tr>
+    <tr><td>Motivació i feedback</td><td>Indicacions per seguir les sessions, valorar sensacions i adaptar el pla</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band alt" id="camp">
+ <div class="wrap">
+  <h2>Treball de camp: com es van obtenir les dades</h2>
+  <div class="grid2">
+   <div>
+    <h3>El pla de la IA</h3>
+    <p>Primer, ChatGPT va fer a l’atleta preguntes en blocs temàtics: dades personals, història esportiva, rendiment, càrrega, disponibilitat, fisiologia, salut, estil de vida, objectiu i gestió del pla. Després va resumir les dades perquè les validés i, finalment, va generar el pla de 14 dies. El prompt li demanava:</p>
+    <ul>
+     <li>Una planificació de dues setmanes centrada en el 5 km.</li>
+     <li>Partir de 20:39, amb l’ambició d’apropar-se als 15 minuts.</li>
+     <li>Adaptar les càrregues a l’altitud (Andorra i Barcelona).</li>
+     <li>Especificar intensitats, ritmes, recuperacions i una explicació fisiològica de cada sessió.</li>
+     <li>Criteris per reduir la càrrega si hi ha fatiga o molèsties.</li>
+     <li>Tenir en compte la càrrega de la natació i de la força.</li>
+     <li>Un test final de 5 km el dimarts 27 d’octubre de 2026 a la pista de Barcelona.</li>
+    </ul>
+    <div class="scroll"><table>
+     <caption class="lbl" style="text-align:left;padding-bottom:6px">Fitxa de registre de l’eina</caption>
+     <tbody>
+      <tr><th>Eina</th><td>ChatGPT (OpenAI)</td></tr>
+      <tr><th>Model</th><td>GPT-6</td></tr>
+      <tr><th>Data d’ús</th><td>11 d’octubre de 2026</td></tr>
+      <tr><th>Finalitat</th><td>Pla personalitzat per millorar el 5 km</td></tr>
+      <tr><th>Durada</th><td>Catorze dies</td></tr>
+      <tr><th>Prova final</th><td>27 d’octubre de 2026</td></tr>
+     </tbody>
+    </table></div>
+   </div>
+   <div>
+    <h3>El pla de l’entrenador</h3>
+    <p>L’autor del pla B és Arnau Soldevila: exatleta i el meu exentrenador, va estudiar STAPS a Font-Romeu i té anys d’experiència entrenant atletes de resistència. Va treballar amb les mateixes dades, el mateix objectiu i el mateix període que la IA, sense tenir accés al pla de la IA.</p>
+    <h3 style="margin-top:22px">Les enquestes</h3>
+    <div class="vs">
+     <div class="card"><b>Atletes · 5 àmbits</b><ul class="small" style="color:var(--ink);margin-top:6px"><li>Perfil i qui els planifica</li><li>Relació amb l’entrenador</li><li>Experiència amb la IA</li><li>Qui fa millor 12 tasques</li><li>Futur, confiança i dades de salut</li></ul><p class="small" style="margin:6px 0 0">Si l’atleta no té entrenador, el qüestionari salta aquella secció.</p></div>
+     <div class="card"><b>Entrenadors · 6 àmbits</b><ul class="small" style="color:var(--ink);margin-top:6px"><li>Perfil i formació</li><li>Criteris de planificació</li><li>Experiència amb la IA</li><li>Valoració cega dels plans A i B</li><li>Qui fa millor cada tasca</li><li>Riscos i futur</li></ul><p class="small" style="margin:6px 0 0">Amb una valoració cega dels dos plans.</p></div>
+    </div>
+    <h3 style="margin-top:22px">Guió de les entrevistes</h3>
+    <ol class="small" style="color:var(--ink);padding-left:20px;margin:0">
+     <li>En quins criteris et fixes primer per valorar un pla d’entrenament?</li>
+     <li>Què fas tu com a entrenador que una IA no podria fer?</li>
+     <li>Quina experiència tens amb eines d’IA aplicades a l’entrenament?</li>
+     <li>Com valores els dos plans sense saber quin és de la IA? Quin recomanaries?</li>
+     <li>Creus que la IA podria substituir la figura de l’entrenador?</li>
+     <li>Com evolucionarà el paper de l’entrenador amb la IA?</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plans">
+ <div class="wrap">
+  <h2>Els dos plans, dia a dia</h2>
+  <p class="text">Mateix objectiu, mateix atleta i mateixes dades. El pla A (ChatGPT) té 2 sessions de qualitat i molt descans; el pla B (Arnau Soldevila) en té 4, amb zones de treball, ritmes de pista i rectes.</p>
+  <div class="tabs" role="tablist" aria-label="Pla">
+   <button role="tab" id="tb-a" aria-selected="true" data-p="a">Pla A · IA</button>
+   <button role="tab" id="tb-b" aria-selected="false" data-p="b">Pla B · entrenador</button>
+   <button role="tab" id="tb-ab" aria-selected="false" data-p="ab">Comparar</button>
+  </div>
+  <div class="legend" style="margin-top:12px"><span><i style="background:#f3c3ad"></i>Sessió de qualitat</span><span><i style="background:#c9d9f2"></i>Cursa</span><span><i style="background:#cfe5c3"></i>Natació / opcional</span><span><i style="background:#e3e4e6"></i>Descans</span><span><i style="background:#f6dc8a"></i>Test</span></div>
+  <div id="cal"></div>
+  <div class="tally" id="tally"></div>
+  <p class="small" id="calnote"></p>
+
+  <div class="grid2" style="margin-top:34px">
+   <div class="card">
+    <h3>La IA s’autoavalua: 6 sobre 10</h3>
+    <p class="small" style="color:var(--ink)">Després de generar el pla, es va demanar a ChatGPT que expliqués amb transparència com l’havia fet. Hi separa les dades rebudes, els supòsits, la periodització, els principis aplicats, les fonts, les limitacions, els criteris d’adaptació i la seva pròpia solvència.</p>
+    <ul class="small" style="color:var(--ink);padding-left:18px">
+     <li>Reconeix que <b>no va programar una progressió clara de càrrega</b>: va mantenir un estímul i després el va reduir.</li>
+     <li>Els ritmes de les sèries <b>no estan validats</b> amb dades fisiològiques (confiança «baixa-mitjana»).</li>
+     <li>No va calcular zones de freqüència cardíaca, ni la càrrega total, ni el percentatge de reducció abans del test.</li>
+     <li>No aplica realment els models 80/20, polaritzat, la regla del 10 % ni la càrrega aguda/crònica.</li>
+     <li>La imatge del pla tenia un error: ometia el diumenge 25 i el dilluns 26 d’octubre.</li>
+     <li>Considera impossible passar de 20:39 a 15:00 en dues setmanes.</li>
+    </ul>
+    <p class="small" style="color:var(--ink);margin:0">La seva conclusió: és un <b>esborrany de treball</b>, no una prescripció definitiva sense seguiment.</p>
+   </div>
+   <div class="card">
+    <h3>Què li faltava a la IA</h3>
+    <p class="small" style="color:var(--ink)">Segons la mateixa IA, un entrenador humà amb la mateixa informació hauria pogut:</p>
+    <ol class="small" style="color:var(--ink);padding-left:20px">
+     <li>Verificar la càrrega real de les últimes setmanes.</li>
+     <li>Calibrar els ritmes coneixent els parcials i les condicions del test de 20:39.</li>
+     <li>Observar l’atleta: tècnica amb fatiga, rigidesa, resposta cardíaca, estat anímic i molèsties no comunicades.</li>
+     <li>Individualitzar la força i la natació.</li>
+     <li>Quantificar la càrrega total combinada de cursa, gimnàs i natació.</li>
+    </ol>
+    <p class="small" style="color:var(--ink)">Fonts que cita: Wang et al. (2023) sobre la reducció de càrrega, Campos et al. (2022) sobre la distribució de la intensitat i Damsted et al. (2018) sobre la càrrega i les lesions.</p>
+    <p class="small" style="margin:0">Va recomanar que l’atleta reportés després de cada sessió: distància, durada, parcials, FC, RPE, fatiga, molèsties i son.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:40px">El que es va fer realment</h3>
+  <p class="text">Registre de Strava de tot el període i de TrainingPeaks durant el pla de l’entrenador, amb les sessions previstes (P) i les fetes, les hores de son i el Body Battery del Garmin.</p>
+  <div class="figs" style="margin-top:12px">
+   <div class="fig1"><div class="num">180 <small>km</small></div><div class="lbl">Octubre (Strava): 39 h i 48 activitats, amb el pla A i el test del 27</div></div>
+   <div class="fig1"><div class="num">164 <small>km</small></div><div class="lbl">De l’1 al 15 de novembre: 31 h i 31 activitats, amb el pla B</div></div>
+   <div class="fig1"><div class="num">27/10</div><div class="lbl">Test després del pla A, a la pista de Barcelona</div></div>
+   <div class="fig1"><div class="num">17/11</div><div class="lbl">Test després del pla B (pla del 2 al 16 de novembre)</div></div>
+  </div>
+  <div class="gal" id="gal">
+   <figure><button data-i="0"><img src="img/strava-oct.jpg" alt="Calendari de Strava d’octubre de 2026" loading="lazy"></button><figcaption>Strava, octubre: pla A i test del 27</figcaption></figure>
+   <figure><button data-i="1"><img src="img/strava-nov.jpg" alt="Calendari de Strava de novembre de 2026" loading="lazy"></button><figcaption>Strava, novembre: pla B</figcaption></figure>
+   <figure><button data-i="2"><img src="img/tp-s1.jpg" alt="TrainingPeaks, setmana 1 del pla de l’entrenador" loading="lazy"></button><figcaption>TrainingPeaks, setmana 1 amb l’entrenador</figcaption></figure>
+   <figure><button data-i="3"><img src="img/tp-s2.jpg" alt="TrainingPeaks, setmana 2 del pla de l’entrenador" loading="lazy"></button><figcaption>TrainingPeaks, setmana 2 amb l’entrenador</figcaption></figure>
+   <figure><button data-i="4"><img src="img/tp-s3.jpg" alt="TrainingPeaks, activació i test" loading="lazy"></button><figcaption>Activació pre-race i test de 5 km</figcaption></figure>
+   <figure><button data-i="5"><img src="img/pla-a.jpg" alt="Imatge original del pla A generat per ChatGPT" loading="lazy"></button><figcaption>Imatge original del pla A</figcaption></figure>
+   <figure><button data-i="6"><img src="img/pla-b.jpg" alt="Imatge original del pla B de l’entrenador" loading="lazy"></button><figcaption>Imatge original del pla B</figcaption></figure>
+  </div>
+  <p class="small">Toca una imatge per veure-la gran.</p>
+ </div>
+</section>
+<div class="lb" id="lb" hidden><button class="x" id="lbx" aria-label="Tancar">×</button><img id="lbi" alt=""><p id="lbc"></p></div>
+
+<section class="band alt" id="resultats">
+ <div class="wrap">
+  <h2>Resultats: el pla de la IA mai supera el de l’entrenador</h2>
+  <p class="text">Jordi Montraveta va puntuar els dos plans sense saber quin era de la IA. La diferència es concentra en la progressió de la càrrega, la periodització i l’especificitat. Els 14 entrenadors enquestats van arribar a la mateixa conclusió, excepte en recuperació, on el pla de la IA puntua més perquè té més descans.</p>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Pla A · IA</span><span><i style="background:var(--red)"></i>Pla B · entrenador</span></div>
+  <div class="grid2">
+   <div>
+    <h3>Valoració de l’expert (Montraveta)</h3>
+    <div id="exp"></div>
+    <p class="small" style="margin-top:10px">Total: pla A 21/35, pla B 26/35. Font: fitxa de valoració de l’expert.</p>
+   </div>
+   <div>
+    <h3>Mitjana de 14 entrenadors a cegues</h3>
+    <div id="srv"></div>
+    <p class="small" style="margin-top:10px">Les respostes «no es pot valorar» no compten per a la mitjana. Font: enquesta a entrenadors.</p>
+   </div>
+  </div>
+
+  <div class="grid2" style="margin-top:40px">
+   <div class="card">
+    <h3>Per què l’expert prefereix el pla B</h3>
+    <p><b>Progressió:</b> el pla A només té dues sessions de sèries i la resta és suau. El B combina treball específic, de temps i de pujada.</p>
+    <p><b>Periodització:</b> al pla A, l’última sessió de qualitat queda una setmana abans del test. Al B, li sobren dos dies seguits de córrer just abans de la prova.</p>
+    <p><b>Especificitat:</b> el B inclou treball de 400 m i ritmes per sobre del ritme de 5 km. Qualifica el pla A de «bastant justet».</p>
+    <p><b>Recuperació, empat a 3 per motius oposats:</b> al pla A hi sobra descans, i al B, amb tres dies de descans en dues setmanes, caldria separar més les sessions de sèries.</p>
+    <p><b>Empat a 4</b> en personalització, adaptabilitat i motivació: tots dos indiquen ritmes, ofereixen opcions flexibles (natació suau o rodatge opcional) i distingeixen bé els dies suaus dels forts. Si no queda clar, molta gent converteix els dies forts en suaus i a l’inrevés.</p>
+    <p style="margin:0"><b>Millores que proposa:</b> separar més les sessions fortes i, abans del test, fer un entrenament d’activació una mica més llarg tres dies abans, descans o natació suau dos dies abans i una activació el dia abans.</p>
+   </div>
+   <div class="card">
+    <h3>Els temps, amb precaució</h3>
+    <p>La millora més gran va arribar després del pla de la IA (−1:09), però els temps no permeten declarar cap guanyador:</p>
+    <ol style="margin:0 0 12px;padding-left:20px">
+     <li>Com més a prop del límit personal, més costa millorar.</li>
+     <li>El pla B es va fer després del pla A, així que no partien de les mateixes condicions.</li>
+     <li>Part de la millora es pot atribuir a la càrrega acumulada i a l’experiència gestionant el ritme del test.</li>
+    </ol>
+    <p style="margin:0">El que sí que mostren és que un pla d’IA pot fer millorar un atleta.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:44px">Qui ho fa millor cada tasca?</h3>
+  <p class="text">La mateixa pregunta a atletes i entrenadors. Ordenades de més «humanes» a més basades en dades: les tasques on guanya la IA són les d’analitzar números.</p>
+  <div class="legend"><span><i style="background:var(--red)"></i>Millor l’entrenador</span><span><i style="background:var(--mute);opacity:.45"></i>Igual de bé</span><span><i style="background:var(--blue)"></i>Millor la IA</span></div>
+  <div class="grid2">
+   <div><p class="lbl" style="margin:0 0 6px">Atletes (n = 30)</p><div id="tA"></div></div>
+   <div><p class="lbl" style="margin:0 0 6px">Entrenadors (n = 14)</p><div id="tC"></div></div>
+  </div>
+
+  <div class="grid3" style="margin-top:40px">
+   <div class="card">
+    <h3>Distingir els plans no és fàcil</h3>
+    <div class="units" id="u1" aria-label="6 encerten, 6 s’equivoquen, 2 no ho saben"></div>
+    <div class="legend small"><span><i style="background:var(--ink)"></i>6 encerten</span><span><i style="background:var(--mute);opacity:.5"></i>6 s’equivoquen</span><span><i style="border:2px solid var(--mute)"></i>2 no ho saben</span></div>
+    <p class="small" style="margin:0">14 entrenadors. Montraveta sí que el va identificar, amb una seguretat de 3 sobre 5.</p>
+   </div>
+   <div class="card">
+    <h3>Elecció final dels atletes</h3>
+    <div class="units" id="u2" aria-label="25 entrenador humà, 5 IA supervisada, 0 IA sola"></div>
+    <div class="legend small"><span><i style="background:var(--red)"></i>25 entrenador humà</span><span><i style="background:var(--blue)"></i>5 IA supervisada</span><span>0 IA sola</span></div>
+    <p class="small" style="margin:0">18 dels 30 no es refiarien d’un pla d’IA sense revisió.</p>
+   </div>
+   <div class="card">
+    <h3>I d’aquí a deu anys?</h3>
+    <div class="hb" style="grid-template-columns:minmax(0,1fr) 3.2em"><span>Avui: la IA fa com a màxim el 60 %</span><span class="v">25/30</span><span class="tr" style="grid-column:1/-1"><span class="f" style="display:block;width:83.3%;background:var(--blue)"></span></span></div>
+    <div class="hb" style="grid-template-columns:minmax(0,1fr) 3.2em"><span>En 10 anys: farà més del 60 %</span><span class="v">21/30</span><span class="tr" style="grid-column:1/-1"><span class="f" style="display:block;width:70%;background:var(--blue)"></span></span></div>
+    <p class="small" style="margin:6px 0 0">Els 14 entrenadors creuen que treballaran amb la IA com a eina, no que els substituirà.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="enquestes">
+ <div class="wrap">
+  <h2>Les enquestes, pregunta per pregunta</h2>
+  <p class="text">Totes les preguntes tancades dels dos qüestionaris, amb el nombre de respostes. Algunes preguntes només apareixien segons la resposta anterior, per això la n canvia. A les de resposta múltiple, cada persona podia marcar més d’una opció.</p>
+  <div class="tabs" role="tablist" aria-label="Enquesta">
+   <button role="tab" aria-selected="true" data-s="A">Atletes · 30</button>
+   <button role="tab" aria-selected="false" data-s="C">Entrenadors · 14</button>
+  </div>
+  <div id="sv"></div>
+ </div>
+</section>
+
+<section class="band alt" id="veus">
+ <div class="wrap">
+  <h2>Tres veus des de dins</h2>
+  <div class="grid3">
+   <div class="card">
+    <div class="who"><span class="av" style="background:var(--red)">JM</span><div><h3 style="margin:0">Jordi Montraveta</h3><span class="small">Entrenador de resistència i professor universitari</span></div></div>
+    <blockquote>L’entrenador no és el psicòleg, però sí que ha de tenir molta psicologia.</blockquote>
+    <p class="small" style="color:var(--ink)">Fa servir la IA per a missatges, resums i gràfics, però no per planificar. En la feina mecànica i administrativa diu que «no té rival». No pot aplicar l’experiència viscuda ni empatitzar. Avisa del risc que els entrenadors novells en facin un ús excessiu.</p>
+   </div>
+   <div class="card">
+    <div class="who"><span class="av" style="background:var(--ink);color:var(--bg)">AS</span><div><h3 style="margin:0">Arnau Soldevila</h3><span class="small">Entrenador, autor del pla B</span></div></div>
+    <blockquote>La IA podria resoldre molt bé els conceptes bàsics.</blockquote>
+    <p class="small" style="color:var(--ink)">Va haver de rehacer plans per coses que l’atleta no deia, com un cas greu de trastorn de la conducta alimentària que va detectar pels fitxers d’entrenament. Cap eina ho hauria vist només amb les dades. Creu que la feina que només consisteix a lliurar un pla serà substituïda.</p>
+   </div>
+   <div class="card">
+    <div class="who"><span class="av" style="background:var(--blue)">MB</span><div><h3 style="margin:0">Martí Boixareu</h3><span class="small">Atleta del cas d’estudi</span></div></div>
+    <blockquote>Que sigui possible no significa que sigui la millor opció.</blockquote>
+    <p class="small" style="color:var(--ink)">El pla de la IA era clar però massa suau, amb gairebé tres dies de recuperació, i no oferia alternatives si estava cansat. Amb l’entrenador es va sentir més acompanyat, motivat i segur. Per a una cursa important triaria el pla B.</p>
+   </div>
+  </div>
+  <p class="small" style="margin-top:14px">Les entrevistes completes són a l’<a href="#annexos">arxiu</a>.</p>
+ </div>
+</section>
+
+<section class="band verdict" id="conclusions">
+ <div class="wrap grid2">
+  <div>
+   <p class="lbl">Conclusió · hipòtesi confirmada</p>
+   <h2>Avui, la IA pot ajudar l’entrenador, però no ocupar-ne el lloc.</h2>
+   <p>La IA ja pot elaborar un pla amb aparença professional i fins i tot fer millorar un atleta, i això deixa en risc l’entrenador poc preparat. Però no substitueix el criteri, l’experiència ni la relació humana.</p>
+  </div>
+  <div class="vs">
+   <div><h3 class="blue">El que la IA ja fa</h3><ul><li>Plans ordenats, clars i coherents</li><li>Respecta ritmes, volum i disponibilitat</li><li>Analitza dades i detecta tendències</li><li>Estalvia temps en tasques repetitives</li></ul></div>
+   <div><h3 class="red">El que encara cal una persona</h3><ul><li>Progressió de càrrega i especificitat</li><li>Adaptar el pla a la fatiga o a les lesions</li><li>Motivar i construir confiança</li><li>Detectar el que l’atleta no explica</li></ul></div>
+  </div>
+ </div>
+ <div class="wrap grid2" style="margin-top:34px">
+  <div><h3>Aplicacions pràctiques</h3><p>La IA pot ser útil per a esportistes que no tenen accés a un entrenador i per a entrenadors que volen estalviar temps en tasques repetitives. Ara bé, no és recomanable seguir un pla d’IA sense la supervisió d’un especialista, sobretot si qui el segueix és jove o té poca experiència i dona per bo tot el que li diu la IA.</p></div>
+  <div><h3>Els objectius, assolits</h3><p>S’han comparat els dos plans, s’han recollit les opinions de professionals i d’atletes, i s’han identificat les funcions que pot assumir la IA i les que necessiten un entrenador. Sobre el paper, la IA ja fa plans correctes, però encara no arriba al nivell dels professionals en qualitat interna.</p></div>
+ </div>
+ <div class="wrap grid2" style="margin-top:10px">
+  <div><h3>Limitacions</h3><p>Un sol atleta, dos blocs de dues setmanes fets seguits, una sola IA (ChatGPT) i un sol prompt. Les mostres de les enquestes són reduïdes. Els resultats són una aproximació, no una conclusió generalitzable.</p></div>
+  <div><h3>Recerques futures</h3><p>Més atletes i períodes més llargs, alternar l’ordre dels plans o fer servir dos grups de nivell semblant, comparar diferents eines d’IA i provar un model mixt en què un entrenador supervisi i ajusti el pla de la IA.</p></div>
+ </div>
+</section>
+
+<section class="band" id="annexos">
+ <div class="wrap">
+  <h2>Arxiu complet</h2>
+  <p class="text">Tota la informació de la recerca per a qui la vulgui consultar: el prompt, l’anàlisi de la IA, les dades de l’atleta, les entrevistes senceres, les respostes obertes de les enquestes i la bibliografia.</p>
+
+  <details><summary>Abstract (English)</summary><div class="dbody">
+   <p>The main aim of this research project was to find out to what extent artificial intelligence (AI) could take over the role of a human coach in planning and adapting endurance training. The starting hypothesis was that AI could handle part of the planning and analysis of training, but would show greater limitations in adapting to the athlete’s context and in personal interaction.</p>
+   <p>A mixed-methods case study was carried out with a young runner who wanted to improve his 5 km time. He followed two two-week plans with the same goal: one generated by ChatGPT and one designed by an experienced human coach. Several coaches rated both plans without knowing which one had been made by AI. The study also included surveys of 30 athletes and 14 coaches, interviews with two expert coaches and the athlete’s own opinion.</p>
+   <p>The AI produced a clear and coherent plan, and the athlete improved with both plans. However, the experts rated the AI plan lower, especially in load progression and specificity. Athletes and coaches agreed that the human coach was better at motivating, building trust and adapting the plan to fatigue or injuries, while AI stood out in data analysis.</p>
+   <p>These findings confirmed the hypothesis: AI was a useful tool, but it could not replace a human coach and should be used under supervision. Future research should include more athletes, longer periods and different AI tools.</p>
+  </div></details>
+
+  <details><summary>Valoració cega completa de Jordi Montraveta</summary><div class="dbody" style="max-width:none">
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Criteri</th><th class="r">A</th><th>Justificació pla A</th><th class="r">B</th><th>Justificació pla B</th></tr></thead>
+    <tbody>
+     <tr><td>Progressió de la càrrega</td><td class="r">2</td><td>Només hi ha dues sessions de sèries i la resta és tot suau. Amb això és impossible que la persona millori, o molt poc.</td><td class="r">4</td><td>És un esportista que hauria d’estar habituat a córrer més durant la setmana, perquè si no es pot lesionar. Però hi ha com a mínim tres o quatre dies específics que permeten que millori, treballs de temps i trajectes amb pujada. Molt més adequat per a dues setmanes de millora de la marca de 5K.</td></tr>
+     <tr><td>Periodització</td><td class="r">2</td><td>L’últim entrenament fort és una setmana abans de la cursa i l’última setmana només hi ha un trot suau dissabte. Seria insuficient per millorar.</td><td class="r">3</td><td>Dos dies seguits de córrer abans del test tampoc ho faria. Posaria el descans dos dies abans perquè l’esportista arribés molt més recuperat.</td></tr>
+     <tr><td>Recuperació</td><td class="r">3</td><td>Hi ha molta recuperació; per a mi, massa.</td><td class="r">3</td><td>Tres dies de descans en dues setmanes és molt més adequat, però separaria més les sessions de cursa, sobretot les específiques.</td></tr>
+     <tr><td>Especificitat</td><td class="r">2</td><td>Hi ha molt poc treball específic per millorar la marca en 5K.</td><td class="r">4</td><td>Molts més treballs específics: els dos entrenaments de dimarts, el treball de 400 metres i un parell de dies una mica per sobre del ritme de 5K.</td></tr>
+     <tr><td>Personalització</td><td class="r">4</td><td>Hi posen ritmes, i això està molt bé.</td><td class="r">4</td><td>Hi posen ritmes, i això està molt bé.</td></tr>
+     <tr><td>Adaptabilitat</td><td class="r">4</td><td>Dona opcions (natació suau o rodatge opcional) que l’esportista pot adaptar segons la disponibilitat i com es noti.</td><td class="r">4</td><td>El mateix: opcions flexibles segons la disponibilitat i la recuperació.</td></tr>
+     <tr><td>Motivació i feedback</td><td class="r">4</td><td>Queda clar quin dia és suau i quin és fort. Si no s’indica clarament, molta gent fa el dia fort suau i a l’inrevés.</td><td class="r">4</td><td>Els entrenaments estan ben definits i queda clar quin dia és suau i quin és fort.</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="r">21</td><td></td><td class="r">26</td><td></td></tr></tfoot>
+   </table></div>
+   <p><b>Quin recomanaries?</b> El pla B, perquè és molt més específic per millorar el 5K, tot i que demana que l’esportista estigui habituat a un volum setmanal alt. El pla A seria «bastant justet, insuficient».</p>
+   <p><b>Quin és de la IA?</b> El pla A, amb una seguretat de 3 sobre 5: «és molt menys detallat: no parla de zones, ni d’entrenaments específics, ni de dies forts, suaus o de recuperació».</p>
+   <p><b>Què milloraria?</b> Separar més les sessions fortes perquè l’atleta hi arribi recuperat. Abans del 5K: entrenament d’activació una mica més llarg tres dies abans, descans o natació suau dos dies abans i activació el dia abans.</p>
+   <p style="margin:0"><b>Sobre els resultats:</b> és perfectament possible millorar més al tercer test que al segon per la càrrega acumulada. Una setmana de descans no fa perdre prou rendiment per impedir que un bloc potent continuï generant millora, i també hi influeix l’experiència gestionant el ritme del test.</p>
+  </div></details>
+
+  <details><summary>L’anàlisi transparent de ChatGPT sobre el seu pla</summary><div class="dbody">
+   <h4>1. Dades utilitzades</h4>
+   <p>La marca de 20:39 (4:08 min/km) va ser la dada clau per a les sèries. El ritme suau de 5:10 va servir per fixar els rodatges a 5:10-5:40. Per no afegir fatiga, va mantenir una tirada de 65-75 min, més curta que la de 21 km. Va recomanar reduir el gimnàs a 1-2 sessions lleugeres i limitar la natació als dies possibles. També va tenir en compte l’altitud d’Andorra i de Barcelona. L’alçada i el pes no els va fer servir per calcular res.</p>
+   <p><b>Dades que li faltaven:</b> ritmes i durades de les últimes 3-6 setmanes, parcials i FC del test de 5 km, llindars o VO2max, la càrrega real del gimnàs i la natació, la distribució de la intensitat, la tècnica, la mobilitat i la fatiga neuromuscular, i si el 20:39 era en pista o amb desnivell.</p>
+   <h4>2. Supòsits i grau de confiança</h4>
+   <div class="scroll"><table>
+    <thead><tr><th>Decisió</th><th>Confiança</th></tr></thead>
+    <tbody>
+     <tr><td>Ritme mitjà de 5 km 4:08/km i de 10 km 4:27/km</td><td>Alta</td></tr>
+     <tr><td>Rodatges a 5:10-5:40/km</td><td>Mitjana-baixa</td></tr>
+     <tr><td>Sèries de 800 m a 3:58-4:05/km</td><td>Baixa-mitjana</td></tr>
+     <tr><td>Sèries de 1.000 m a 4:00-4:05/km</td><td>Mitjana-baixa</td></tr>
+     <tr><td>Recuperació de 2 min entre sèries</td><td>Mitjana-baixa</td></tr>
+     <tr><td>Quatre sessions de cursa la primera setmana</td><td>Mitjana-alta</td></tr>
+     <tr><td>Tirada llarga de 65-75 min</td><td>Mitjana</td></tr>
+     <tr><td>Reducció de càrrega la segona setmana</td><td>Mitjana</td></tr>
+     <tr><td>RPE 3/10 als rodatges</td><td>Mitjana-baixa</td></tr>
+     <tr><td>1-2 sessions de gimnàs lleuger</td><td>Mitjana</td></tr>
+     <tr><td>2-3 sessions de natació suau opcional</td><td>Mitjana-baixa</td></tr>
+     <tr><td>Escalfament de 15-20 min i 4 progressius</td><td>Mitjana-alta</td></tr>
+     <tr><td>Objectiu de 15:00 en dues setmanes</td><td>Alta (que no és justificable)</td></tr>
+    </tbody>
+   </table></div>
+   <h4>3. Periodització</h4>
+   <p>Tres fases funcionals: estímul inicial (setmana 1, del 12 al 18 d’octubre), reducció de la fatiga (setmana 2, del 19 al 25) i test (descans el 26 i test el 27). La mateixa IA reconeix que no va calcular cap sobrecompensació individual ni pot garantir que aquest calendari la produeixi.</p>
+   <h4>4. Principis aplicats</h4>
+   <p>Especificitat, alternança d’estímul i recuperació, reducció de càrrega (taper), individualització parcial i monitoratge subjectiu per RPE. Admet que <b>no hi ha sobrecàrrega progressiva</b> i que no pot afirmar que el pla sigui 80/20 ni polaritzat.</p>
+   <h4>5. Fonts</h4>
+   <p>Wang et al. (2023), <i>PLOS ONE</i>, 18(5): metaanàlisi de 14 estudis sobre la reducció de càrrega. Campos et al. (2022), <i>Int. J. Sports Med.</i>, 43(4): distribució de la intensitat en corredors. Damsted et al. (2018), <i>Orthop. J. Sports Med.</i>, 6(6): no hi ha prou evidència per fixar una regla universal de progressió segura.</p>
+   <h4>7. Criteris d’adaptació</h4>
+   <p>Si l’atleta dorm malament, reduir la sessió. Si té cames pesades o un RPE alt, reduir repeticions o canviar-ho per cursa fàcil. Si els ritmes cauen, no forçar-los. Una sessió perduda no s’ha de recuperar automàticament. Si apareix una molèstia creixent, aturar-se. Davant de dolor toràcic, mareig o falta d’aire, aturar-se i valorar una consulta mèdica. Si se sent molt bé, no afegir-hi més feina.</p>
+   <h4>8. Autoavaluació</h4>
+   <p style="margin:0"><b>6/10.</b> L’estructura és coherent, però la precisió individual és limitada, la força i la natació són genèriques i hi ha un error de calendari. «Faria servir aquest pla com a esborrany de treball, no com a prescripció definitiva sense seguiment.»</p>
+  </div></details>
+
+  <details><summary>Prompt utilitzat amb ChatGPT</summary><div class="dbody">
+<pre>Actua com un entrenador expert en esports de resistència, especialitzat en carrera a peu (curses de 5 km), amb coneixements de fisiologia de l'exercici i periodització.
+
+CONTEXT:
+Una persona voluntària vol millorar la seva marca personal en 5 km. Has de dissenyar-li un pla d'entrenament de 2 SETMANES (microcicle de 14 dies). Es tracta d'un període curt, així que el pla ha de ser realista: no es busca un canvi fisiològic gran, sinó la millor estimulació possible en 14 dies, respectant la seguretat i la recuperació.
+
+INSTRUCCIÓ IMPORTANT:
+NO generis cap pla encara. Primer has de recollir tota la informació necessària fent-me preguntes. Segueix aquestes normes:
+1. Fes les preguntes en blocs temàtics (màxim 5-6 preguntes per bloc) i espera la meva resposta abans de passar al bloc següent.
+2. Si una resposta és vaga o incompleta, demana'm que la concreti.
+3. Si falta alguna dada que normalment un entrenador demanaria, pregunta-la encara que no estigui a la llista.
+4. Quan tinguis tota la informació, fes-me un resum de les dades recollides perquè el validi, i només després genera el pla.
+
+BLOCS A COBRIR (adapta'ls i amplia'ls si ho consideres necessari)
+- Dades personals: edat, sexe, alçada, pes.
+- Història esportiva: anys corrent, altres esports, nivell actual, què ha entrenat els últims 3 mesos.
+- Rendiment actual: marca actual en 5 km (i 10 km si en té), ritmes de referència, resultats de tests recents.
+- Càrrega actual: km i sessions per setmana, durada dels entrenaments, tipus de sessions (rodatges, sèries, força).
+- Disponibilitat: dies i hores disponibles, horari preferit, lloc d'entrenament (pista, carretera, muntanya, cinta), material.
+- Dades fisiològiques i tecnologia: rellotge o sensors, FC màxima i de repòs, zones, VFC, qualitat del son, estrès.
+- Salut: lesions actuals o passades, molèsties, malalties, medicació, antecedents que limitin l'entrenament.
+- Estil de vida: feina/estudis, son, alimentació, estrès, hidratació.
+- Objectiu: marca que vol assolir, data de la cursa o test, motivació, preferències i coses que no vol fer.
+- Gestió del pla: com vol rebre les sessions, com informarà de la fatiga o de les molèsties, com s'han d'adaptar els entrenaments si no pot complir una sessió.
+
+FORMAT DEL PLA FINAL (quan toqui):
+- Taula dia a dia dels 14 dies: tipus de sessió, durada/distància, intensitat (ritme i/o zona de FC) i objectiu de la sessió.
+- Explicació breu de la lògica del pla (per què aquesta distribució).
+- Indicacions de recuperació i criteris per reduir la càrrega si hi ha fatiga o molèsties.
+- Una sessió o test final per poder valorar el progrés.
+
+Comença ara amb el primer bloc de preguntes.</pre>
+  </div></details>
+
+  <details><summary>Dades de l’atleta</summary><div class="dbody">
+   <div class="scroll"><table><tbody>
+    <tr><th>Perfil</th><td>Home, 20 anys, 183 cm, 84 kg. Corre des dels 15 anys, de manera regular des dels 18. Nivell superior a la mitjana.</td></tr>
+    <tr><th>Marques</th><td>5 km: 20:39 · 10 km: 44:28 · Rodatge fàcil: ~5:10 min/km · Tirada llarga: 21 km en 1 h 45 min-2 h</td></tr>
+    <tr><th>Sessions de qualitat</th><td>5 × 1.000 m (rec. 90 s) · 8 × 400 m (rec. 30 s) · 6 × 800 m (rec. 60 s)</td></tr>
+    <tr><th>Càrrega</th><td>~50 km/setmana, en augment · 3-4 sessions de cursa · 3 de força (RPE 6/10) · 3 de natació (RPE 8/10)</td></tr>
+    <tr><th>Salut i descans</th><td>Sense lesions, molèsties ni medicació · ~8 h de son · estrès baix · ~4 h assegut al dia · 3 l d’aigua · mobilitat, estiraments, sauna i aigua freda</td></tr>
+    <tr><th>Disponibilitat</th><td>Dilluns complet; dimarts i dimecres ~2 h al matí; de dimarts a divendres a la tarda; caps de setmana. Natació només de divendres a dilluns.</td></tr>
+    <tr><th>Ubicació</th><td>Andorra (~1.300 m) de divendres a dilluns · Barcelona (~50 m) de dimarts a dijous · test a la pista de Barcelona</td></tr>
+    <tr><th>Material</th><td>Garmin Forerunner 165, banda pectoral · FC màx. 199 bpm · FC repòs 48 bpm · sense zones establertes ni dades de VFC</td></tr>
+    <tr><th>Objectiu</th><td>Millorar el 5 km (ambició: apropar-se als 15 min) · inici 11/10/2026 · test el dimarts 27/10/2026</td></tr>
+   </tbody></table></div>
+  </div></details>
+
+  <details><summary>Entrevista a l’atleta Martí Boixareu</summary><div class="dbody">
+   <p class="small">Nota de veu transcrita, 19 d’octubre de 2026. «Primer pla» és el de la IA i «segon pla» el de l’entrenador.</p>
+   <h4>Bloc 1 · Valoració general</h4>
+   <p class="qq">Quin dels dos plans t’ha semblat més adequat per al teu nivell actual i per què?</p>
+   <p>Dels dos plans, el que m’ha semblat més adequat és el segon, perquè trobo que, pel nivell que tenia, ha estat com més ajustat. Sí, considero que és el segon.</p>
+   <p class="qq">Del 1 al 5, com valoraries cada pla en claredat i facilitat de seguiment?</p>
+   <p>Dels dos plans d’entrenament, en quant a claredat i seguiment, els dos els puntuaria igual, sobre 5. Jo diria que el pla que em fa la IA queda clar i és fàcil de seguir, perquè és real que se m’adapta bé al meu dia a dia. Però és veritat que potser la planificació amb l’entrenador, al ser més específica i haver-hi més dades que em dona, és com més desenvolupada. La rutina que em dona, potser, en quant a claredat seria més complicada que la de la intel·ligència artificial, que potser és d’una forma força senzilla, i els entrenaments són més complexos que els de la IA. Potser et diria que els de l’entrenador personal, de claredat, potser no és tan fàcil com la IA, però que igualment de seguiment és fàcil.</p>
+   <p class="qq">Hi ha alguna sessió o setmana d’algun dels plans que t’hagi semblat poc lògica o mal plantejada?</p>
+   <p>No, no hi ha hagut cap sessió o setmana que m’hagi semblat poc lògica, perquè sabia que tant la IA com l’entrenador personal, al final l’objectiu és millorar els temps en 5 km i que està plantejat per tal de millorar. Llavors no hi havia cap cosa que em semblés il·lògica. Potser sí que em semblava de vegades fer sèries de llarga distància, com les de 1.600 m, tres cops repetides; em semblaven bastant exigents i pensava que potser no servirien en algun moment, però en general sé que tot va dirigit a una millora i crec que no… No m’ha semblat poc lògic o mal plantejat, de veritat. En general, tot m’ha semblat molt lògic i ben estructurat, tant per part de la IA com de l’entrenador personal.</p>
+   <h4>Bloc 2 · Càrrega i recuperació</h4>
+   <p class="qq">Com has notat la càrrega de cada pla?</p>
+   <p>La càrrega del primer pla l’he trobada bastant suau. El primer pla, amb intel·ligència artificial, potser era massa suau de càrrega i, per millorar, potser m’hauria faltat una mica més de canya. Potser trobo que no era tan exigent aquestes dues primeres setmanes. I la segona setmana de plànning sí que la vaig trobar ben ajustada de càrrega, tot i que fossin dies exigents de sèries i d’entrenaments durs, vull dir, més durs que el primer plànning. Jo crec que això em va fer millorar més el meu temps.</p>
+   <p class="qq">Creus que els dies de descans i les sessions suaus estaven ben repartits?</p>
+   <p>La recuperació trobo que ha estat encertada, però potser hi havia massa dies de recuperació. El primer pla, amb intel·ligència artificial, em donava com quasi tres dies de recuperació.</p>
+   <p class="qq">Has arribat al test final amb les sensacions que esperaves?</p>
+   <p>I en quant a la recuperació de la segona setmana, trobo que estava ben ajustada per la càrrega que tenia i que em permetia recuperar per arribar bé el dia de carrera, i jo crec que va ser així. La segona setmana es va veure una millora amb el temps i crec que es deu a això: que els tempos de càrrega i recuperació estaven més ben estructurats que el primer plànning, no hi havia exageracions artificials; és a dir, crec que l’entrenador va ajustar perfectament els tempos.</p>
+   <h4>Bloc 3 · Personalització i adaptabilitat</h4>
+   <p class="qq">Sents que el pla tenia en compte la teva marca de 20:39, el teu volum de 50 km i la natació i la força que combines?</p>
+   <p>Sí, trobo que el pla tenia en compte la marca de 20 minuts 39 segons, ja que no es passava en quant a ritmes; eren ritmes similars als meus i, al final, el volum d’entrenament de la setmana va ser molt similar al que estava acostumat a fer abans.</p>
+   <p class="qq">Si un dia et trobaves cansat o amb una molèstia, el pla preveia alguna alternativa?</p>
+   <p>En quant a alternatives, el pla d’intel·ligència artificial és veritat que no em posava cap alternativa. Entenc que jo m’havia de dirigir a ella perquè me la fiqués. I, al respecte, diria que l’únic que es pot fer és, quan sorgeix una cosa, comunicar-ho i que tu canviïs. Però en aquest cas trobo que és més encertat fer-ho amb un plànning com el segon, amb un entrenador, ja que entendrà millor les teves circumstàncies, i una màquina no pot processar la informació de la mateixa manera que ho fa una persona i, per tant, adaptar-se millor a quina pot ser l’alternativa. Perquè, per molt que li donis informació a la màquina, no serà el mateix que comunicar-ho a una persona, la qual pot empatitzar més amb tu.</p>
+   <p class="qq">Has hagut de modificar alguna sessió pel teu compte?</p>
+   <p>No, no he hagut de modificar cap sessió, ho he seguit tot al peu de la lletra i, per tant, no et puc dir que sí, perquè estava tot ben explicat i, per sort, no he tingut cap imprevist que m’hagi impedit seguir la rutina.</p>
+   <h4>Bloc 4 · Motivació i acompanyament</h4>
+   <p class="qq">T’has sentit acompanyat durant el pla? Què has trobat a faltar?</p>
+   <p>En quant a acompanyament, sí que és veritat que hi ha una clara diferència. Jo crec que m’he sentit més acompanyat al segon plànning, perquè al final és amb un entrenador que és una persona, no és una màquina com en el primer pla, i que per tant té la capacitat d’entendre millor quina és la situació, de parlar de què estàs passant, de si tens un imprevist, de buscar la millor solució.</p>
+   <p class="qq">Hi ha hagut algun moment en què hagis necessitat parlar amb algú i no hagis tingut aquesta opció?</p>
+   <p>També saps que, al final, qualsevol dubte que tinguis t’estarà responent un expert en el tema, que no hauràs de patir per si, potser, el que t’està dient és veritat o no. En canvi, la intel·ligència artificial sí que és veritat que té aquest punt d’incertesa, que no saps fins a quin punt el que t’està dient et pot beneficiar. Vull dir, t’està responent al que tu realment vols saber i ja està. Jo crec que et sents més ben acompanyat d’aquesta manera, amb una persona que entén millor i, per tant, s’adapta millor a la teva situació.</p>
+   <p class="qq">Amb quin dels dos plans t’has sentit més motivat?</p>
+   <p>En quant a motivació, jo crec que m’he sentit més motivat, sincerament, amb el segon pla, amb un entrenador personal, perquè saps que aquesta persona ha estudiat una carrera o ha tingut un recorregut abans per arribar on està ara, ensenyant a altres persones a exercitar-se i a fer activitat física, i això el que fa és donar-te seguretat i motivació a l’hora de saber que estàs fent alguna cosa que et farà millorar. En canvi, una màquina és una cosa que està programada per respondre els dubtes que tinguis, però és clar que no ho farà de la mateixa manera que una persona que, al final, és algú que s’ha format per això i que s’està dedicant a allò que sap que fa bé; potser no al 100%, però és algú que és millor que una màquina i, per tant, això et motiva més. I la màquina, com he dit abans, té aquest punt d’incertesa que et fa dubtar més de tu mateix, perquè no saps si el que estàs fent t’ajudarà o no.</p>
+   <h4>Bloc 5 · Opinió final</h4>
+   <p class="qq">Ara que saps quin pla és de la IA i quin de l’entrenador, et sorprèn el resultat?</p>
+   <p>Sabent quin és quin, et diria que no m’ha sorprès, perquè, al final, sé que el millor resultat vindria a ser el que fes amb un entrenador personal; perquè és una persona que sap del tema i, al final, ha estudiat sobre el que tu estàs fent i té uns coneixements clars per donar-te les millors opcions possibles per millorar. En canvi, una màquina et farà potser millorar, però d’una forma més lenta, perquè al final està programada per respondre’t, però potser no de la millor manera que una persona.</p>
+   <p class="qq">Quin pla triaries per preparar una cursa realment important i per què?</p>
+   <p>Clarament és el segon, perquè, al final, amb un entrenador personal és això: et dona aquesta seguretat de saber que estàs entrenant amb algú que et farà millorar. Triaria aquest pla no només pel resultat final, sinó també perquè, en el dia a dia, et vas notant cada cop millor, notes petites millores que saps que et faran aconseguir un bon resultat, i crec que això és el més important: veure que estàs progressant i que, al final, aquest progrés ha tingut un bon resultat. La planificació amb intel·ligència artificial, al final, et dona més incertesa del que estàs fent i no et dona la mateixa confiança en tu mateix que la que et dona una persona que ha estudiat sobre el tema.</p>
+   <p class="qq">Quines funcions creus que la IA pot fer igual de bé que un entrenador, i quines no?</p>
+   <p>Jo crec que la IA pot, bàsicament, estructurar-te el plànning de forma ordenada durant la setmana: que tingui un ordre clar, que no se’t faci difícil entendre-ho, i les explicacions tampoc. Però, ordenant, no em refereixo als tempos que has de seguir per entrenar; crec que és millor el sentit que li dona l’entrenador en quant a càrrega i recuperació. Em refereixo a ordenar la informació del dia a dia, que t’adapti a les hores del dia, als horaris… Això potser la intel·ligència ho fa igual que l’entrenador, però res més.</p>
+   <p class="qq">Creus que, en el teu cas, la IA podria substituir un entrenador?</p>
+   <p>Objectivament, jo crec que la IA podria arribar a substituir un entrenador en quant a facilitat i potser per temes econòmics també, depenent de la persona. Alguna persona que no li vol destinar tants diners pot trobar l’alternativa de la intel·ligència artificial per tenir un plànning, però crec que no és el que et fa sentir més segur del que estàs fent, perquè saps que l’opció més bona és la d’un entrenador personal. Crec que és possible, però que sigui possible no significa que sigui la millor opció. Però sí, jo crec que és una opció realista.</p>
+  </div></details>
+
+  <details><summary>Entrevista a Jordi Montraveta</summary><div class="dbody">
+   <p class="small">Entrevista telefònica, 16 de novembre de 2026, uns vint minuts.</p>
+   <p class="qq">1. Planificació i criteris de qualitat</p>
+   <p>Doncs és moltíssim. És tot el seu background, de la persona, de l’esportista. No només el background a nivell esportiu, sinó també a nivell de salut, de lesions, i després també la disponibilitat que tenim per entrenar, un estil de vida més o menys saludable, ordenat, quina és la seva feina… Absolutament tot necessito saber d’aquella persona. Quan faig una reunió amb una persona i em comenten el seu background, jo ja veig una mica quin estil de persona és, quin estil de vida, quin passat té en el nostre esport, etc.</p>
+   <p>Per a mi la clau és, sobretot, seguir els criteris bàsics de l’entrenament, que és iniciar amb molta calma, amb molta progressió i anar de menys a més. Tot el que no fem la setmana anterior no ho podem fer la següent. I això és clau, no només per prevenir lesions i millorar el rendiment, sinó perquè l’esportista vagi millorant i no s’estanqui en un futur. Sempre hem de pensar més a mitjà termini que no pas tenir objectius a un mes, dos mesos, tres mesos vista.</p>
+   <p>Per a mi la clau és no només planificar, sinó planificar i analitzar el que la persona està fent i, sobretot, comparar dades de càrrega externa amb càrrega interna, és a dir, comparar freqüència cardíaca amb potència, ritmes, etc. En funció d’això vaig detectant si necessitem entrenar més, per exemple, un treball més de base aeròbica, o un treball més de millora de VO2max, o un llindar aeròbic, el que faci falta en cada persona.</p>
+   <p class="qq">2. Més enllà del pla</p>
+   <p>Totalment d’acord. Al final l’entrenador va molt més enllà; al final és adaptar-ho al dia a dia de la persona. Per exemple, entreno gent que té un horari laboral que és molt canviant o que, perquè són pares, o perquè són directors d’una empresa, hi ha dies que els surten reunions i no poden entrenar, o surten molèsties i no poden entrenar. Al final és ajustar moltíssim no només la disponibilitat, sinó també el dia a dia: si aquest esportista ha tingut la setmana més estrès o menys estrès a la feina, als estudis i tot plegat.</p>
+   <p class="qq">3. Relació, motivació i gestió d’imprevistos</p>
+   <p>Jo sempre dic que l’entrenador no és el psicòleg, però que sí que ha de tenir molta psicologia. El que treballo és molt diferent amb cada persona, perquè la relació esportista-entrenador amb cada persona és molt diferent. Hi ha gent que és més propera, hi ha gent que ho és menys, hi ha gent a qui li agrada més explicar-te les coses amb profunditat i hi ha gent que menys.</p>
+   <p>El que faig és intentar, sobretot, transmetre la meva experiència com a esportista, i sempre posar en valor que mai un entrenament és tan important com la totalitat dels entrenaments que portem. Al final la clau està en aquesta continuïtat del dia a dia i no tant en fixar-nos en una sessió en concret o una competició en concret. Si fos necessari amb alguna persona, sempre recomano la figura del psicòleg esportiu.</p>
+   <p class="qq">4. Experiència amb la IA</p>
+   <p>La IA, al final, avui en dia si no la utilitzes t’estàs quedant enrere. És superimportant adaptar-nos a les noves tecnologies. Jo sí que la utilitzo, però, per exemple, al TrainingPeaks vaig ficar una nota a tots els esportistes que entreno: va ser simplement escriure «Escriu-me una nota per a tots els esportistes que entreno dient que se m’ha trencat el mòbil». Més enllà d’això l’utilitzo ben poc. La puc fer servir per fer resums de com està anant la preparació de cada esportista, o per tenir una carpeta amb tota la informació de cada esportista i la seva progressió; la IA t’ho pot resumir o t’ho pot fer amb gràfics. Però per entrenar i per analitzar penso que és una eina que en el futur segurament avançarà moltíssim, però que actualment encara no està molt desenvolupada.</p>
+   <p class="qq">5. Què pot fer la IA i què no</p>
+   <p>Per a mi el que la IA pot fer és analitzar dades, fer-te resums, feina mecànica, sobretot. Però el que no fa és poder analitzar l’experiència prèvia que jo tinc com a entrenador i com a esportista, i aplicar-la a l’entrenament amb la meva metodologia. Això és el que la IA no pot fer i no podrà fer mai, i li dona molt valor al fet de tenir aquesta vivència personal. Potser tindrà molta teoria, però no tindrà aquest punt d’experiència o d’acompanyament a l’esportista, ni la part d’empatia, de ficar-se en la pell de l’atleta.</p>
+   <p class="qq">6. Riscos i dependència de la IA</p>
+   <p>Actualment estan sortint moltíssims entrenadors novells que utilitzen un excés d’IA, no només en entrenament sinó en tot: escriure correus, fer treballs d’universitat (també soc professor d’universitat)… Si la IA l’utilitzes de forma positiva, et pot fer més intel·ligent i et pot ajudar molt en la teva feina, però si no l’utilitzes de la forma adequada, fa tot al contrari: et fa més gandul i menys espavilat. La gent bona utilitza la IA per fer-la millor, però la gent que no és bona l’utilitza de forma inadequada i encara són pitjors.</p>
+   <p class="qq">7. Futur de la professió</p>
+   <p>Jo crec que la IA cada vegada estarà més present i més regulada. Penso que en el futur tot el que sigui amb IA portarà una marca d’aigua, una petita etiqueta que indiqui que està feta amb IA, perquè la gent ha de saber si el que rep ho fa una persona o la IA. Servirà moltíssim per fer tota la feina mecànica; la feina d’entrenador no l’acabo de veure tant, però en feines més administratives i mecàniques d’ordinador, la IA no té rival: fer anàlisis profundes de dades sense dedicar-hi tant temps i optimitzar aquests aspectes.</p>
+  </div></details>
+
+  <details><summary>Entrevista escrita a Arnau Soldevila</summary><div class="dbody">
+   <p class="small">Respostes per escrit, 21 de novembre de 2026.</p>
+   <p class="qq">1. Planificació i criteris de qualitat</p>
+   <p>Des de la meva experiència com a esportista d’elit i des de la meva formació acadèmica, crec que una de les coses més importants d’un entrenador és tenir empatia i capacitat de posar-se a la pell de l’altra persona. Intento entendre les seves necessitats i el seu dia a dia: quin temps té, com el gestiona, si treballa dret o assegut, si té fills i com s’organitza. També si està passant per problemes familiars o de parella, o si hi ha experiències personals que l’han marcat. Escolto quins són els seus objectius (rendiment, salut o aspecte físic) i em fixo en la seva personalitat. Com més informació tingui, més realista serà la valoració.</p>
+   <p>A partir d’aquí, faig una planificació amb un macrocicle ben estructurat i una progressió de càrregues, amb una visió a sis mesos o un any, i després vaig concretant mes a mes, setmana a setmana i dia a dia. Si una persona vol fer la Marató de Barcelona d’aquí a un any, situo les curses més importants, els períodes de càrrega i els de descàrrega. Ho comparo amb construir una casa: primer hem de fer els fonaments i després arribar al terrat. Necessitem una bona base i un bon treball de força abans del treball específic.</p>
+   <p>Després miro les mètriques del dia a dia: la càrrega interna i externa, la freqüència cardíaca, la potència, el ritme o la velocitat. En blocs de tres setmanes o un mes plantejo la progressió: si un dilluns he posat tres sèries de 1.000 metres, el següent en podria posar quatre i després cinc.</p>
+   <p class="qq">2. Més enllà del pla</p>
+   <p>M’he trobat casos en què he hagut de canviar la planificació perquè he detectat coses que la persona no m’explicava. Els que més m’han marcat han estat amb noies amb trastorns de la conducta alimentària i problemes relacionats amb entrenar més del que estava programat. En un cas, vaig veure que, en lloc de pujar el registre habitual de la sessió, afegia fitxers externs. Vaig sospitar que podia estar pujant el fitxer d’una altra persona per fer-me creure que havia fet el que tocava, quan en realitat allargava molt més l’entrenament. Quan vaig veure que es repetia, li vaig dir que havíem de parlar. Vam haver de canviar la planificació i parlar amb la psicòloga i amb els seus pares; la situació va arribar fins al punt que la van haver d’ingressar. Vaig sentir que una part important de la seva salut depenia del que jo detectés.</p>
+   <p>Altres vegades veus persones que passen tres setmanes amb pràcticament tot marcat en vermell a l’aplicació perquè no segueixen el pla. Llavors pregunto què passa, i a vegades apareixen qüestions emocionals, personals o de feina que no t’havien explicat. Per això has d’anar coneixent l’atleta.</p>
+   <p class="qq">3. Relació, motivació i gestió d’imprevistos</p>
+   <p>El que intento fer és sobretot escoltar la persona; l’escolta activa és molt important. Si a la pista un client para a la tercera sèrie perquè no és capaç de sostenir l’entrenament, potser arriba cremat, ha dormit malament o li ha passat alguna cosa. Primer l’escolto i deixo que expressi la ràbia. Després intento que vegi la tendència i no es quedi només amb un dia dolent: si portes un mes entrenant molt bé, no passa res per un dia puntual. Intento que no ho interpretin tot en blanc o negre i que mantinguin els peus a terra.</p>
+   <p>També treballo el principi de realitat: entendre on ets en el moment present. Si fas un test de 5.000 metres en 15 minuts, ara mateix ets en aquest nivell, encara que el teu ideal sigui córrer en 13. Això requereix humilitat i maduresa esportiva. Però també funciona al revés: has de confiar en el teu procés.</p>
+   <p class="qq">4. Experiència amb la IA</p>
+   <p>Sí, tinc una subscripció de pagament a ChatGPT i també he utilitzat Claude. Abans tenia una mentalitat bastant tancada, però penso que, si ets capaç d’utilitzar-la correctament, pot ser positiva: per exemple, per trobar referències científiques, revisions o metaanàlisis i treballar la informació amb més rapidesa, sempre que sàpigues discernir si prové d’una font fiable. Com a contrapartida, he provat una eina de seguiment de la recuperació basada en dades cardíaques que no m’acaba de convèncer; em genera més confiança un altre protocol de mesura. És un exemple de per què no dono per fiable tot el que em diu una aplicació.</p>
+   <p class="qq">5. Què pot fer la IA i què no</p>
+   <p>Crec que, ara mateix, la IA em podria fer un pla d’entrenament per a una mitja marató de trail i que podria resoldre molt bé els conceptes bàsics. Si li demanés que recollís la literatura científica i dissenyés un pla, podria fer una feina molt bona, amb una lògica en la intensitat, les sèries i el treball de gimnàs. Per tant, sí que hi ha coses en què ens pot reemplaçar. El que encara no pot substituir és la consciència i l’experiència pròpia de l’entrenador. Hi ha coses que només entens després de més de deu anys de pràctica esportiva deliberada; després de tantes hores i tants errors, hi ha coses que saps perquè les has viscut i que no t’explicarà igual un llibre.</p>
+   <p class="qq">6. Riscos i dependència de la IA</p>
+   <p>El principal risc és que un esportista jove o amb poca experiència doni per correcte tot el que li diu la IA perquè la resposta està ben escrita i sembla molt segura. També depèn de la informació que li doni: si no explica que dorm malament, que té una molèstia o que fa més entrenament del que declara, la proposta no tindrà en compte una part important de la seva realitat. Si una persona té una relació complicada amb l’exercici, em preocupa que utilitzi la IA per confirmar el que vol fer, quan potser necessita que algú li digui que cal parar. Amb els rellotges passa igual: una puntuació no explica com es troba una persona. L’objectiu hauria de ser que l’esportista aprengui a entendre’s millor, no que depengui cada vegada més d’una aplicació.</p>
+   <p class="qq">7. Futur de la professió</p>
+   <p>D’aquí a deu anys la IA formarà part del dia a dia de molts entrenadors: analitzar dades, organitzar informació, preparar informes i propostes de planificació. Pot substituir una part de la feina, sobretot quan consisteix només a entregar un pla. Però la feina d’un entrenador va més enllà: conèixer la persona, escoltar-la, interpretar què li passa i saber quan mantenir o canviar el que havies previst. Haurem de continuar formant-nos i aprendre a utilitzar aquestes eines amb criteri. Si jo fos atleta, confiaria en un entrenador que em conegués, que tingués experiència i amb qui pogués parlar amb sinceritat; si utilitzés la IA, em semblaria bé, sempre que hi hagués el seu criteri al darrere.</p>
+  </div></details>
+
+  <details><summary>Enquestes · dades clau</summary><div class="dbody">
+   <p><b>Atletes (n = 30):</b> 12 de triatló i 8 de ciclisme; la meitat (15) competeixen a nivell amateur. 17 tenen entrenador i 13 han fet servir la IA per entrenar. 18 de 30 no es refiarien d’un pla d’IA sense revisió. 25 triarien un entrenador humà, 5 una IA supervisada i cap una IA sola.</p>
+   <p><b>Entrenadors (n = 14):</b> 5 tenen més de deu anys d’experiència i 12 organitzen la planificació en macrocicles, mesocicles i microcicles. A la valoració cega, 6 van encertar quin pla era de la IA, 6 es van equivocar i 2 no ho van saber. Tots 14 creuen que treballaran amb la IA com a eina.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>Criteri (mitjana, 1-5)</th><th class="r">Pla A · IA</th><th class="r">Pla B · entrenador</th></tr></thead>
+    <tbody id="srvT"></tbody>
+   </table></div>
+  </div></details>
+
+  <details><summary>Respostes obertes dels atletes</summary><div class="dbody small" style="color:var(--ink)">
+   <h4>Què fa el teu entrenador que creus que cap màquina podria fer? (n = 11)</h4>
+   <ul><li>Entrenar amb mi</li><li>Tenir un cor i experiència dins de l’esport</li><li>Ara mateix no sabria. Segurament, al nivell on som, amb tota la informació de què pot disposar una IA analitzant les dades del rellotge i altres sensors biomètrics, pugui ser millor la IA</li><li>Adaptació i coneixement de mi mateix</li><li>Entendre’m a mi i les meves circumstàncies, que van variant</li><li>Adaptar</li><li>El tracte i la manera de fer per a cada atleta</li><li>L’experiència real amb moltes coses amb esportistes que ha anat tenint en tota la seva carrera com a entrenador</li><li>El feedback</li><li>Detecta com afecta la vida després dels entrenos</li><li>Li dona la seva passió, el seu amor i el seu coneixement d’atleta de l’esport practicat</li></ul>
+   <h4>Què t’ha sorprès de la IA, per bé o per mal? (n = 6)</h4>
+   <ul><li>Per bé</li><li>Que sigui capaç d’adaptar al moment l’entrenament segons les meves necessitats sense haver d’esperar la resposta d’un entrenador. A més, pot analitzar a fons totes les meves dades d’una manera molt més senzilla i gratuïta (resposta original en castellà)</li><li>Res</li><li>Poder analitzar cada entrenament i adaptar el següent en funció de paràmetres biològics i resultats d’entrenaments anteriors</li><li>La qualitat dels entrenaments</li><li>Que la resposta a les modificacions és automàtica</li></ul>
+   <h4>Reflexions finals (n = 6)</h4>
+   <ul><li>El mal entrenador o el mediocre està mort</li><li>Fa temps que ja no tinc entrenador humà. Com que he baixat la càrrega d’objectius esportius, amb una IA en tinc prou. Si tornés a fer una cursa de 100 milles, segurament tornaria a buscar un entrenador humà, però per a curses més «curtes» de 80-100 km, amb el que ja he après i la IA, vaig bé</li><li>No</li><li>Ara per ara prefereixo un entrenador físicament present</li><li>Crec que a la IA sempre li faltarà el toc humà, viure el dia a dia i entendre com afecten les coses no relacionades amb l’esport</li><li>Tot i que la IA és molt útil per a algunes tasques, mai podrà treure la feina a un entrenador que viu pel que fa</li></ul>
+  </div></details>
+
+  <details><summary>Respostes obertes dels entrenadors</summary><div class="dbody small" style="color:var(--ink)">
+   <h4>Què t’ha sorprès de la IA? (n = 8)</h4>
+   <ul><li>T’ajuda quan no saps què fer, com ara exercicis</li><li>La capacitat d’analitzar i sintetitzar un gran volum d’informació i de dades</li><li>No té en compte molts criteris i generalitza. L’he fet servir per crear alguna sessió, però l’he hagut de retocar</li><li>La facilitat per consultar dades</li><li>La ràpida accessibilitat a diferents tipus d’informació</li><li>En la seva justa mesura ajuda a veure dades amb rapidesa, però sense passar-se</li><li>M’agrada fer-la servir</li><li>Com a eina per fer una temporalització amb els diferents períodes i continguts, pot servir per ordenar idees. Però un cop feta aquesta primera fase, ha de ser l’entrenador, amb els seus coneixements i la seva capacitat humana, qui aprofundeixi en les necessitats individuals de cada esportista. La IA en termes generals és molt precisa, però cada esportista és un món, també en l’àmbit personal</li></ul>
+   <h4>Per què creus que aquest pla és el de la IA? (n = 10)</h4>
+   <ul><li>Sembla tenir criteris més ajustats</li><li>Perquè la IA pugui adaptar el teu pla ha de saber moltes coses, i normalment no ho fa mai. Un entrenador ho sap tot de tu</li><li>És molt més detallat</li><li>Perquè és molt general</li><li>Per la descripció dels entrenaments i la poca càrrega d’intensitat respecte al volum</li><li>Pels termes i els formats. Però realment es pot adaptar segons el que se li digui</li><li>La informació del sistema nerviós el dia de descans, entre altres coses. No és coherent ni és informació rellevant per a l’atleta</li><li>No puc determinar amb seguretat quin pla ha fet una IA. El pla A sembla més conservador i prioritza la recuperació; el B incorpora més intensitat i treball específic. Tots dos els podria haver fet una persona o una IA (resposta original en castellà)</li><li>Perquè el trobo més genèric</li><li>Per la concreció del volum i la càrrega del B diria que l’ha fet una persona, però paraules com «pas de simpàtic a parasimpàtic» em fan pensar que és de la IA. Segons qui hagi fet la programació, podria ser tant l’A com el B</li></ul>
+   <h4>Què creus que una IA no podrà fer mai en l’entrenament? (n = 9)</h4>
+   <ul><li>La relació i la confiança</li><li>Adaptar-se a cada persona</li><li>La motivació</li><li>El feedback i l’adaptació de cada sessió, la finestra de càrregues agudes i cròniques, i la valoració subjectiva i objectiva de cada alumne</li><li>Observar presencialment i ser objectiva en el seguiment de conductes amb context</li><li>El treball presencial de camp</li><li>Substituir del tot la connexió humana entre entrenador i esportista. Pot analitzar dades i fer recomanacions, però la confiança, l’empatia i el suport emocional costen de replicar (resposta original en castellà)</li><li>La connexió amb l’atleta</li><li>Les persones que entrenem som primer persones i després esportistes, així que la relació entre entrenador i persona, vital per al rendiment, mai no podrà ser substituïda per una IA</li></ul>
+   <h4>Reflexions finals (n = 8)</h4>
+   <ul><li>Ens hem d’adaptar al futur sense deixar de posar l’èmfasi en el tracte humà</li><li>El tracte humà mai no el podrà igualar la IA</li><li>Com en totes les professions, la IA és una eina que ens facilitarà la feina, però mai no podrà substituir la revisió, la motivació i els vincles personals amb el professional de l’esport. Els errors de la IA es deuen a l’error humà en els prompts o en la revisió</li><li>Hem d’aprofitar les eines que ens ajudin, sabent que els atletes ho consulten tot: aprofitar el que sigui útil i matisar el que no tingui lògica</li><li>Interessant estudi. Tot el que sigui treballar amb software serà substituïble per la IA, que, si té les dades, ho farà més ràpid que l’ésser humà</li><li>La IA tindrà un paper cada cop més important per analitzar dades, detectar patrons i optimitzar la planificació, però l’entrenador continuarà sent fonamental per interpretar situacions, gestionar la motivació i crear confiança. El futur ha de ser combinar-los (resposta original en castellà)</li><li>És una eina que es quedarà i donarà suport a l’entrenador, però mai no el substituirà en els nivells més avançats (resposta original en castellà)</li></ul>
+  </div></details>
+
+  <details><summary>Model de consentiment informat</summary><div class="dbody small" style="color:var(--ink)">
+   <p>El qüestionari forma part d’una recerca que analitza fins a quin punt la IA pot assumir funcions d’un entrenador humà en la planificació, l’adaptació i l’anàlisi de l’entrenament en esports de resistència. Respondre’l costa uns 8-10 minuts per als atletes i 10-15 minuts per als entrenadors.</p>
+   <p>La participació és voluntària i les respostes només s’utilitzen amb finalitats de recerca. Les dels atletes són anònimes, i els entrenadors poden triar si volen mantenir-se en l’anonimat. Cada participant declara que ha llegit la informació, que entén la finalitat acadèmica i que hi participa voluntàriament.</p>
+  </div></details>
+
+  <details><summary>Bibliografia i webgrafia</summary><div class="dbody small" style="color:var(--ink)">
+   <p>Düking, P., Sperlich, B., Voigt, L., Van Hooren, B., Zanini, M. i Zinner, C. (2024). ChatGPT generated training plans for runners are not rated optimal by coaching experts, but increase in quality with additional input information. <i>Journal of Sports Science &amp; Medicine</i>, 23(1), 56–72. <a href="https://doi.org/10.52082/jssm.2024.56">doi.org/10.52082/jssm.2024.56</a></p>
+   <p>Gabbett, T. J. et al. (2017). The athlete monitoring cycle: A practical guide to interpreting and applying training monitoring data. <i>British Journal of Sports Medicine</i>, 51(20), 1451–1452. <a href="https://doi.org/10.1136/bjsports-2016-097298">doi.org/10.1136/bjsports-2016-097298</a></p>
+   <p>Gül, O., Toros, T., Gül, M., Eryücel, M. E., Bülbül, C. i Bayansalduz, M. (2026). Coach behaviors, coach–athlete relationships, and competitive psychological processes in elite sport: A temporal narrative synthesis. <i>Frontiers in Psychology</i>, 17, 1969318. <a href="https://doi.org/10.3389/fpsyg.2026.1969318">doi.org/10.3389/fpsyg.2026.1969318</a></p>
+   <p>Kennedy, A., Dux, P. E. i Mallett, C. J. (2023). Development of the brief expertise scale for sports coaching. <i>International Journal of Sports Science &amp; Coaching</i>, 18(5). <a href="https://doi.org/10.1177/17479541231188192">doi.org/10.1177/17479541231188192</a></p>
+   <p>Liu, H. J., De Jonge, K. M., Den Hartigh, R. J. R. i Van Yperen, N. W. (2026). Basic psychological need support, need satisfaction, and autonomous motivation in coach-athlete relationships: A systematic review and meta-analysis. <i>International Journal of Sports Science &amp; Coaching</i>, 21(2). <a href="https://doi.org/10.1177/17479541251400621">doi.org/10.1177/17479541251400621</a></p>
+   <p>Rajšp, A., Rek, P., Kokol, P. i Fister, I., Jr. (2025). The role of intelligent data analysis in selected endurance sports: A systematic literature review. <i>Applied Sciences</i>, 15(18), 10158. <a href="https://doi.org/10.3390/app151810158">doi.org/10.3390/app151810158</a></p>
+   <p>Rato Barrio, M., Ley, C., Schomöller, A. i Dumon, D. (2021). Mental well-being or ill-being through coaching in adult grassroots sport: A systematic mapping review. <i>IJERPH</i>, 18(12), 6543. <a href="https://doi.org/10.3390/ijerph18126543">doi.org/10.3390/ijerph18126543</a></p>
+   <p>BKOOL (2023, 24 de març). Macrociclo, mesociclo y microciclo. <i>Planeta Triatlón</i>. <a href="https://planetatriatlon.com/macrociclo-mesociclo-microciclo/">planetatriatlon.com</a></p>
+   <p>Boudet, A. (2026, 11 de juny). Can AI replace your endurance coach? <i>CoreRise</i>. <a href="https://corerise.ai/learn/can-ai-replace-your-endurance-coach">corerise.ai</a></p>
+   <p>OpenAI. ChatGPT, versió GPT-6 [model de llenguatge extens]. Consultat l’11 d’octubre de 2026. <a href="https://chatgpt.com">chatgpt.com</a></p>
+  </div></details>
+
+
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center">
+  <div><b style="font:700 24px 'Barlow Condensed',sans-serif">Adrià Isal</b><div class="small">Recerca sobre entrenament de resistència i intel·ligència artificial · 2026</div></div>
+  <a class="btn" href="#resum">Tornar a l’inici</a>
+ </div>
+</footer>
+
+<script>
+{
+const exp=[["Progressió de la càrrega",2,4],["Periodització",2,3],["Recuperació",3,3],["Especificitat",2,4],["Personalització",4,4],["Adaptabilitat",4,4],["Motivació i feedback",4,4]];
+const srv=[["Progressió de la càrrega",1.9,3.0],["Periodització",2.6,3.0],["Recuperació",3.1,2.5],["Especificitat",2.1,3.1],["Personalització",2.1,2.4],["Adaptabilitat",2.7,2.6]];
+const pos=v=>((v-1)/4*100).toFixed(1)+"%";
+const f=v=>Number.isInteger(v)?String(v):v.toFixed(1).replace(".",",");
+const rows=d=>'<div class="scale"><span></span><div>'+[1,2,3,4,5].map(n=>'<span style="left:'+pos(n)+'">'+n+'</span>').join('')+'</div><span></span></div>'+d.map(([k,a,b])=>{const lo=Math.min(a,b),hi=Math.max(a,b);const same=a===b;return '<div class="db"><span>'+k+'</span><div class="bar"><span class="seg" style="left:'+pos(lo)+';width:calc('+pos(hi)+' - '+pos(lo)+')"></span><span class="p a" style="left:'+pos(a)+(same?';margin-left:-14px':'')+'"></span><span class="p b" style="left:'+pos(b)+(same?';margin-left:-2px':'')+'"></span></div><span class="v"><b class="blue">'+f(a)+'</b> · <b class="red">'+f(b)+'</b></span></div>'}).join('');
+document.getElementById("exp").innerHTML=rows(exp);
+document.getElementById("srv").innerHTML=rows(srv);
+document.getElementById("srvT").innerHTML=srv.map(([k,a,b])=>'<tr><td>'+k+'</td><td class="r">'+f(a)+'</td><td class="r">'+f(b)+'</td></tr>').join('');
+const u=(arr)=>arr.map(([n,st])=>Array.from({length:n},()=>'<i style="'+st+'"></i>').join('')).join('');
+document.getElementById("u1").innerHTML=u([[6,"background:var(--ink)"],[6,"background:var(--mute);opacity:.5"],[2,"border:2px solid var(--mute)"]]);
+document.getElementById("u2").innerHTML=u([[25,"background:var(--red)"],[5,"background:var(--blue)"]]);
+}
+</script>
+<script type="application/json" id="svdata">{"A": [["Perfil", [{"q": "Quina edat tens?", "n": 30, "o": [["45 -54", 11], ["18 - 24", 10], ["25 - 34", 5], ["35 - 44", 2], ["55 o més", 2]], "m": false}, {"q": "Quin esport practiques principalment?", "n": 30, "o": [["Triatló", 12], ["Ciclisme", 8], ["Esquí de Muntanya", 2], ["Running (atletisme)", 2], ["Natació", 1], ["Trail i ciclisme", 1], ["També esquí de fons i de rando", 1], ["Esquí alpí", 1], ["Crossfit", 1], ["Esquí de fons", 1]], "m": false}, {"q": "Quin és el teu nivell?", "n": 30, "o": [["Competitiu amateur", 15], ["Alt rendiment / professional", 6], ["Popular (entreno per diversió o salut)", 5], ["Popular amb curses", 4]], "m": false}, {"q": "Quants anys fa que entrenes de forma regular?", "n": 30, "o": [["> 6 anys", 18], ["3 - 6 anys", 9], ["1 - 3 anys", 3]], "m": false}, {"q": "Utilitzes rellotge esportiu o pulsòmetre (Garmin, Whoop, Sunto, Polar, Coros...)?", "n": 30, "o": [["Sí, i n'analitzo les dades", 22], ["Sí, però només miro les dades bàsiques", 8]], "m": false}, {"q": "Qui planifica principalment el teu entrenament?", "n": 30, "o": [["Un entrenador (presencial o en línia)", 17], ["Jo mateix", 8], ["Una IA (ChatGPT, Claude, Gemini...)", 4], ["Una app o plataforma amb plans automàtics", 1]], "m": false}]], ["Relació amb l’entrenador (qui en té)", [{"q": "Fa quant de temps que treballes amb ell o ella?", "n": 17, "o": [["6 mesos - 2 anys", 5], ["< 6 mesos", 5], ["2 - 5 anys", 4], ["> 5 anys", 3]], "m": false}, {"q": "Tria les 3 coses que més valores del teu entrenador.", "n": 17, "o": [["Coneixements tècnics", 12], ["Que em faci un pla ben estructurat", 11], ["Que s'adapti a mi", 10], ["Que m'expliqui el perquè de cada cosa", 5], ["Que em doni confiança", 4], ["Que em vegi i detecti com estic", 4], ["Que em doni seguretat davant de lesions", 3], ["Que em motivi", 2]], "m": true}, {"q": "Quan has estat cansat o amb molèsties, has notat que el teu entrenador ha adaptat el pla?", "n": 17, "o": [["Sempre", 12], ["Sovint", 3], ["A vegades", 1], ["No he tingut aquesta situació", 1]], "m": false}, {"q": "Has deixat mai de dir-li una molèstia o un mal dia per no preocupar-lo o per no perdre una sessió?", "n": 17, "o": [["Alguna vegada", 9], ["No, sempre li ho dic", 6], ["Sovint", 2]], "m": false}, {"q": "Quina és la teva satisfacció general amb el teu entrenador?", "n": 17, "o": [["3", 1], ["4", 5], ["5", 11]], "m": false}]], ["Sense entrenador", [{"q": "Per què no tens entrenador?", "n": 15, "o": [["Costa massa", 5], ["Prefereixo decidir jo", 5], ["No ho necessito", 3], ["Ja faig servir una IA o una app", 2], ["Preu + economic i mes adaptació a cambis", 1], ["Tinc entrenador", 1]], "m": true}, {"q": "Entrenant sense entrenador, has tingut sobrecàrrega o alguna lesió que creus que s'hauria pogut evitar?", "n": 15, "o": [["No", 11], ["Diverses vegades", 4]], "m": false}]], ["Experiència amb la IA", [{"q": "Has utilitzat mai la IA per entrenar?", "n": 30, "o": [["No, ni m'ho he plantejat", 12], ["Sí, alguna vegada", 8], ["Sí, habitualment", 5], ["No, però m'ho he plantejat", 5]], "m": false}, {"q": "Quines eines has utilitzat?", "n": 13, "o": [["ChatGPT", 9], ["Claude", 4], ["App d'entrenament amb IA (Garmin Coach, Runna...)", 2], ["En este cass: Grok Bot - SpaceX & Cursor - Grok Model", 1], ["Entrenamientos que hi ha a la xarxa", 1], ["Gemini", 1]], "m": true}, {"q": "Per a què l'has utilitzada?", "n": 13, "o": [["Analitzar els meus entrenaments", 8], ["Fer-me un pla complet", 7], ["Ajustar un pla que ja tenia", 4], ["Resoldre dubtes", 4], ["Preparar una cursa concreta", 4], ["Per comodidad", 1]], "m": true}, {"q": "Quina informació li vas donar perquè et fes el pla?", "n": 13, "o": [["L'objectiu", 9], ["Volum setmanal", 8], ["Disponibilitat horària", 7], ["Marques recents", 6], ["Hores de son i estrès", 5], ["Dades del rellotge", 5], ["Historial de lesions", 4], ["Dies amb sessions clau", 1], ["curva de potencia", 1]], "m": true}, {"q": "Com valores el resultat?", "n": 13, "o": [["2", 1], ["3", 3], ["4", 7], ["5", 2]], "m": false}, {"q": "Quan vas estar cansat o amb molèsties, la IA va adaptar el pla?", "n": 13, "o": [["Sí, bé", 7], ["A mitges", 3], ["No li ho vaig dir", 2], ["No he tingut aquesta situació", 1]], "m": false}, {"q": "Vas seguir el pla tal com te'l va donar?", "n": 13, "o": [["En part, amb canvis meus", 8], ["Sencer", 5]], "m": false}, {"q": "Has tingut algun d'aquests problemes?", "n": 13, "o": [["Cap problema", 9], ["Pla massa genèric", 3], ["Falta de motivació", 3], ["Sobrecàrrega o massa càrrega", 2], ["Em feia falta que algú em veiés", 1]], "m": true}, {"q": "Comparat amb un entrenador humà, el pla de la IA et va semblar...", "n": 13, "o": [["Similar", 6], ["Pitjor", 6], ["No puc comparar (no he tingut mai entrenador)", 1]], "m": false}]], ["Futur", [{"q": "Em refiaria d'un pla fet per una IA sense que ningú el revisés.", "n": 30, "o": [["1", 8], ["2", 10], ["3", 7], ["4", 4], ["5", 1]], "m": false}, {"q": "Si entrenessis només amb una IA, què trobaries a faltar?", "n": 30, "o": [["Contacte humà", 19], ["Que algú em vegi i detecti com estic", 17], ["Una persona de confiança", 15], ["Motivació i suport", 13], ["Que m'ajusti el pla segons el meu dia", 12], ["Seguretat davant lesions", 11], ["La validessa de les respostes per un professional", 1], ["Res, ho tindria tot", 1]], "m": true}, {"q": "Quin percentatge de la feina d'un entrenador creus que una IA pot fer sola? [Avui]", "n": 30, "o": [["0 - 20%", 4], ["21-40 %", 9], ["41-60 %", 12], ["61-80 %", 4], ["81-100 %", 1]], "m": false}, {"q": "Quin percentatge de la feina d'un entrenador creus que una IA pot fer sola? [D'aqui a 10 anys]", "n": 30, "o": [["21-40 %", 2], ["41-60 %", 7], ["61-80 %", 14], ["81-100 %", 7]], "m": false}, {"q": "Estàs d'acord amb aquesta frase? \"En els propers 10 anys, la IA podrà fer sola tota la feina d'un entrenador d'esports de resistència.\"", "n": 30, "o": [["1", 6], ["2", 9], ["3", 7], ["4", 4], ["5", 4]], "m": false}, {"q": "Si haguessis d'escollir entre un entrenador humà i una IA, què faries?", "n": 30, "o": [["Un entrenador humà", 25], ["Una IA supervisada per un entrenador", 5]], "m": false}, {"q": "Et sents còmode compartint les dades del teu rellotge i de la teva salut amb una IA?", "n": 30, "o": [["1", 1], ["2", 9], ["3", 5], ["4", 8], ["5", 7]], "m": false}]]], "C": [["Perfil", [{"q": "Quants anys d’experiència tens entrenant?", "n": 14, "o": [[">10 anys", 5], ["< 2 anys", 4], ["2 - 5 anys", 3], ["5 - 10 anys", 2]], "m": false}, {"q": "En quin esport t'especialitzes?", "n": 14, "o": [["Running", 8], ["Ciclisme", 5], ["Natació", 4], ["Esquí de fons/muntanya", 3], ["Triatló", 3], ["Atletisme", 2], ["Trail & ultra trail", 1], ["Entrenamiento funcional", 1], ["Gimnasio", 1], ["Esquí alpí", 1]], "m": true}, {"q": "Quina formació tens?", "n": 14, "o": [["Titulació universitària en ciències de l'esport", 11], ["Titulació federativa", 5], ["Cursos o certificacions específics", 5], ["FP2", 1]], "m": true}, {"q": "Quin nivell tenen la majoria dels atletes que entrenes?", "n": 14, "o": [["Competitiu amateur", 7], ["Alt rendiment / Professional", 3], ["Popular (Sense competir o per diversió)", 2], ["Tot tipus de nivells", 2]], "m": false}]], ["Criteris de planificació", [{"q": "Tria els 3 criteris més importants per valorar un pla d'entrenament.", "n": 14, "o": [["Personalització", 11], ["Especificitat (adequació a l'objectiu)", 10], ["Adaptabilitat (ajustos davant imprevistos)", 7], ["Progressió de la càrrega", 6], ["Periodització (Organització en fases)", 3], ["Recuperació", 3], ["Motivació i feedback", 2]], "m": true}, {"q": "Quina informació és imprescindible abans de dissenyar un pla?", "n": 14, "o": [["Disponibilitat horària", 12], ["Historial de lesions", 10], ["Volum setmanal", 7], ["Marques recents", 6], ["Estat emocional / estrès", 6], ["Hores de son", 5], ["Dades fisiologiques", 1], ["Dades del rellotge (pulsacions, ritme)", 1]], "m": true}, {"q": "Amb quina freqüència ajustes el pla d'un atleta?", "n": 14, "o": [["Cada setmana", 10], ["Cada sessió", 2], ["Cada quinze dies", 2]], "m": false}, {"q": "Com organitzes la planificació dels teus atletes?", "n": 14, "o": [["Macrocicles, mesocicles i microcicles (temporada, blocs de 3-6 setmanes i setmanes)", 12], ["Per blocs de setmanes, sense estructura de temporada", 2]], "m": false}]], ["Experiència amb la IA", [{"q": "Has utilitzat mai IA per planificar entrenaments?", "n": 14, "o": [["Sí, alguna vegada", 10], ["No, però l'he vist utilitzar", 3], ["No", 1]], "m": false}, {"q": "Com valores el resultat de la IA?", "n": 10, "o": [["2", 2], ["3", 4], ["4", 4]], "m": false}]], ["Valoració cega", [{"q": "Quin creus que l'ha fet una IA?", "n": 14, "o": [["Pla A", 6], ["Pla B", 6], ["No ho sé", 2]], "m": false}, {"q": "Com de segur n'estàs de la resposta anterior?", "n": 14, "o": [["1", 1], ["2", 3], ["3", 5], ["4", 3], ["5", 2]], "m": false}, {"q": "Quin d'aquests aspectes creus que és el més difícil de replicar per una IA?", "n": 14, "o": [["La relació i la confiança", 7], ["Conèixer el context personal", 3], ["Detectar la fatiga observant l'atleta", 2], ["La motivació", 1], ["Les 5 primeres respostes", 1]], "m": false}]], ["Riscos i futur", [{"q": "Com de segur o arriscat creus que és que un atleta segueixi un pla d'IA sense supervisió d'un entrenador?", "n": 14, "o": [["1", 3], ["2", 5], ["3", 5], ["4", 1]], "m": false}, {"q": "Què en penses? Tria el que s'ajusti més a la teva opinió.", "n": 14, "o": [["El pla pot ser poc personalitzat", 11], ["Les dades mal introduïdes per l'atleta poden falsejar el pla", 10], ["Poden passar desapercebuts problemes de salut", 9], ["Hi ha risc de sobrecàrrega o lesions", 5], ["Dona una falsa sensació de seguretat", 5], ["La IA pot ser un bon punt de partida", 4], ["Si l'atleta té experiència, el risc és baix", 1], ["Altres", 1]], "m": true}, {"q": "Estàs d'acord amb aquesta frase? \"En els propers 10 anys, la IA podrà fer sola tota la feina d'un entrenador d'esports de resistència.\"", "n": 14, "o": [["1", 5], ["2", 5], ["3", 4]], "m": false}, {"q": "Com creus que evolucionarà el paper de l'entrenador amb la IA?", "n": 14, "o": [["Treballarà amb la IA com a eina", 14]], "m": false}]]], "Alik": [["Confio en les seves decisions", [10, 6, 0, 1, 0]], ["Em motiva a seguir quan em costa", [8, 7, 0, 1, 1]], ["M'escolta quan tinc molèsties o estic cansat", [10, 5, 1, 1, 0]], ["Adapta el pla quan sorgeix un imprevist", [12, 4, 0, 1, 0]], ["Entén la meva vida fora de l'esport (feina, estudis, família)", [9, 7, 0, 1, 0]], ["Em dona feedback útil després dels entrenaments", [7, 7, 0, 2, 1]], ["Noto que s'implica en el meu progrés", [8, 5, 2, 2, 0]]], "At": [["Dissenyar l'estructura del pla", [16, 11, 3]], ["Calcular ritmes i zones d'entrenament", [13, 11, 6]], ["Analitzar les dades del rellotge", [8, 9, 13]], ["Organitzar l'entrenament en fases (periodització)", [16, 9, 5]], ["Aplicar la progressió de la càrrega", [17, 11, 2]], ["Detectar tendències a partir de l'historial de dades", [9, 6, 15]], ["Ajustar el pla davant fatiga o molèsties", [22, 3, 5]], ["Gestionar lesions", [26, 4, 0]], ["Entendre el context personal de l'atleta", [27, 1, 2]], ["Motivar l'atleta", [28, 2, 0]], ["Construir una relació de confiança", [28, 2, 0]], ["Donar feedback i comunicar-se amb l'atleta després de cada sessió", [25, 2, 3]]], "Ct": [["Dissenyar l'estructura del pla", [7, 4, 3]], ["Calcular ritmes i zones d'entrenament", [1, 8, 5]], ["Analitzar les dades del rellotge", [2, 5, 7]], ["Organitzar l'entrenament en fases (periodització)", [7, 5, 2]], ["Detectar tendències a partir de l'historial de dades", [5, 1, 8]], ["Ajustar el pla davant fatiga o molèsties", [12, 1, 1]], ["Gestionar lesions", [13, 0, 1]], ["Entendre el context personal de l'atleta", [13, 0, 1]], ["Motivar l'atleta", [13, 0, 1]], ["Construir una relació de confiança", [13, 0, 1]]]}</script>
+<script>
+{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAYS=["Dilluns","Dimarts","Dimecres","Dijous","Divendres","Dissabte","Diumenge"];
+const PL={
+ a:{t:"Pla A · ChatGPT",note:"Força: 1-2 sessions lleugeres de manteniment, sense agulletes, sense dia assignat. Test el dimarts 27 d’octubre de 2026.",w:[
+  ["Setmana 1",[["c","Rodatge suau","45-50 min · 5:10-5:40 min/km · RPE 3/10"],["q","Sèries 5 × 800 m","Rec. 2 min · 3:58-4:05 min/km"],["r","Descans",""],["c","Cursa suau + 4 progressius","Progressius no màxims"],["s","Recuperació / natació opcional","Molt suau"],["c","Tirada suau","65-75 min"],["r","Descans","Natació molt suau opcional"]]],
+  ["Setmana 2",[["c","Rodatge suau","40-45 min · 5:10-5:40 min/km · RPE 3/10"],["q","Sèries 3 × 1.000 m","Rec. 2 min · 4:00-4:05 min/km"],["r","Descans",""],["r","Descans o passeig tranquil",""],["s","Natació opcional","Molt suau"],["s","Trot molt curt (opcional)","Només si està fresc"],["r","Descans o natació molt suau",""]]],
+  ["Test",[["r","Descans complet","Dia previ al test"],["t","TEST 5 km","Pista de Barcelona · escalfament 15-20 min + 4 progressius · màxim esforç"]]]]},
+ b:{t:"Pla B · Arnau Soldevila",note:"z1-z6 són zones d’intensitat; P = previst. El dijous de descans busca el «canvi del sistema nerviós simpàtic al parasimpàtic». Test el dimarts 17 de novembre de 2026.",w:[
+  ["Setmana 1",[["s","Natació tècnica o força (opcionals)","Natació: tècnica i respiració hipòxia · Força: 1:16:00"],["q","Sèries 2 × (3 × 1.000 m) en pista","1:14:30 · z4 · rec. 1'30\" · escalfament 15' + tècnica"],["c","Rodatge z1 en pla","0:40:00 · ritme molt fàcil"],["r","Descans","Canvi del sistema nerviós simpàtic al parasimpàtic"],["c","Rodatge z1-z2 + tècnica + 6 rectes en pujada","0:46:00 · rectes de 80-90 m (z3b), rec. 45\" z1"],["q","Sèries 6 × 400 m a la pista","0:44:00 · z6 · rec. 1' fàcil z1"],["s","Natació (opció 1) o rodatge (opció 2)","Natació 1.250 m · rodatge 55' z2 + 6 rectes de 100 m (1:11:00)"]]],
+  ["Setmana 2",[["r","Descans","Canvi del sistema nerviós simpàtic al parasimpàtic"],["q","Simulació de ritmes 3 × 1.600 m","0:59:09 · ritme objectiu 6:29 cadascun (97\" per volta)"],["s","Natació: recuperació fàcil","1.200 m · z1 · respiració relaxada"],["c","Rodatge z1 en terreny rodador","0:30:00 · sense pujades llargues"],["q","Sèries 4 × 400 m a la pista","0:46:20 · z6 · rec. 1' fàcil z1"],["r","Descans","Canvi del sistema nerviós simpàtic al parasimpàtic"],["c","Rodatge 45' z2 + 6 rectes de 100 m","0:58:00 · intensitat constant"]]],
+  ["Test",[["c","Activació pre-race","0:46:00 · escalfament progressiu + sèrie 1' z2 alta + 2 blocs de 4 × 1' (z2→z3)"],["t","TEST 5 km","Dia de la prova"]]]]}
+};
+const grid=k=>{const p=PL[k];return '<div class="calw"><h3>'+esc(p.t)+'</h3><div class="cal">'+'<span></span>'+DAYS.map(d=>'<span class="dh">'+d+'</span>').join('')+p.w.map(([wk,cs])=>'<span class="wk">'+esc(wk)+'</span>'+DAYS.map((d,i)=>{const c=cs[i];return c?'<div class="cell c-'+c[0]+'" data-d="'+d+'"><b>'+esc(c[1])+'</b>'+esc(c[2])+'</div>':'<span class="c-x"></span>'}).join('')).join('')+'</div><p class="small" style="margin-top:8px">'+esc(p.note)+'</p></div>'};
+const count=k=>{const c={q:0,c:0,s:0,r:0};PL[k].w.forEach(w=>w[1].forEach(x=>{if(c[x[0]]!==undefined)c[x[0]]++}));return c};
+const tal=()=>{const a=count("a"),b=count("b");const row=(l,x,y)=>'<span>'+l+': <b class="blue">'+x+'</b>vs <b class="red">'+y+'</b></span>';return row("Sessions de qualitat",a.q,b.q)+row("Dies de cursa suau",a.c,b.c)+row("Natació / opcional",a.s,b.s)+row("Dies de descans",a.r,b.r)};
+const cal=document.getElementById("cal"),tally=document.getElementById("tally");
+const showP=p=>{cal.innerHTML=p==="ab"?grid("a")+grid("b"):grid(p);document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p))};
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener("click",()=>showP(b.dataset.p)));
+showP("a");tally.innerHTML=tal()+'<span class="small">Compte sobre els 16 dies de cada pla, fins al test.</span>';
+
+const SV=JSON.parse(document.getElementById("svdata").textContent);
+const stk=(rows,n,cols)=>rows.map(([k,v])=>'<div class="stk"><span>'+esc(k)+'</span><div class="bars">'+v.map((x,i)=>x?'<span style="width:'+(x/n*100)+'%;background:'+cols[i]+'" title="'+x+'">'+x+'</span>':'').join('')+'</div></div>').join('');
+const TC=["var(--red)","color-mix(in srgb,var(--mute) 70%,var(--bg))","var(--blue)"];
+const ord=r=>r.slice().sort((a,b)=>(b[1][0]-b[1][2])-(a[1][0]-a[1][2]));
+document.getElementById("tA").innerHTML=stk(ord(SV.At),30,TC);
+document.getElementById("tC").innerHTML=stk(ord(SV.Ct),14,TC);
+const lab=s=>/^[1-5]$/.test(s)?s+(s==="1"?" · molt baix":s==="5"?" · molt alt":""):s;
+const q=x=>{const max=Math.max(...x.o.map(o=>o[1]));return '<div class="svq"><h4>'+esc(x.q)+'</h4><div class="meta">n = '+x.n+(x.m?' · resposta múltiple':'')+'</div>'+x.o.map(([k,v])=>'<div class="hb"><span>'+esc(lab(k))+'</span><span class="v">'+v+'</span><span class="tr"><span class="f" style="display:block;width:'+(v/x.n*100).toFixed(1)+'%;background:var(--ink)"></span></span></div>').join('')+'</div>'};
+const LC=["var(--red)","color-mix(in srgb,var(--red) 55%,var(--bg))","color-mix(in srgb,var(--mute) 60%,var(--bg))","color-mix(in srgb,var(--blue) 55%,var(--bg))","var(--blue)"];
+const sv=document.getElementById("sv");
+const showS=k=>{let h=SV[k].map(([t,qs],i)=>{let extra="";if(k==="A"&&i===1)extra='<div class="svq" style="grid-column:1/-1"><h4>Fins a quin punt estàs d’acord amb aquestes frases sobre el teu entrenador?</h4><div class="meta">n = 17 · <span style="color:var(--red)">■</span> Totalment · D’acord · Neutral · Poc d’acord · <span style="color:var(--blue)">■</span> Gens d’acord</div>'+stk(SV.Alik,17,LC)+'</div>';return '<div class="svsec"><h3>'+esc(t)+'</h3><div class="svg">'+extra+qs.map(q).join('')+'</div></div>'}).join('');sv.innerHTML=h;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute("aria-selected",b.dataset.s===k))};
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener("click",()=>showS(b.dataset.s)));
+showS("A");
+
+const lb=document.getElementById("lb"),lbi=document.getElementById("lbi"),lbc=document.getElementById("lbc");
+const figs=[...document.querySelectorAll("#gal figure")];
+figs.forEach(f=>f.querySelector("button").addEventListener("click",()=>{const im=f.querySelector("img");lbi.src=im.src;lbi.alt=im.alt;lbc.textContent=f.querySelector("figcaption").textContent;lb.hidden=false;document.getElementById("lbx").focus()}));
+const close=()=>{lb.hidden=true};
+document.getElementById("lbx").addEventListener("click",close);
+lb.addEventListener("click",e=>{if(e.target===lb)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+}
+</script>
+</body>
+</html>
